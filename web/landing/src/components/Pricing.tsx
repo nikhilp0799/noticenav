@@ -1,6 +1,7 @@
 import { PRICING, SURVEY_HREF } from "@/content/copy";
 import { offerTarget, type Offer } from "@/content/questions";
 import { EarlyAccessBox } from "./EarlyAccessBox";
+import { Icon } from "./Icon";
 import { Section, linkClass } from "./ui";
 
 /**
@@ -28,6 +29,10 @@ export function Pricing({ offer }: { offer: Offer }) {
             <span className="text-xl font-bold">{option.price}</span>
           </p>
           <p className="mt-1 text-muted">{option.what}</p>
+          <p className="mt-2 flex items-start gap-2 font-semibold">
+            <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-brand-strong" />
+            {PRICING.pages}
+          </p>
           <div className="mt-4">
             <EarlyAccessBox
               id="offer-box"

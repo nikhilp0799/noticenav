@@ -11,7 +11,8 @@ describe("link preview card", () => {
   const html = renderToStaticMarkup(<OgCard />);
 
   it("shows the headline, the status and that the letter is a sample", () => {
-    for (const line of HERO.headline) expect(html).toContain(line);
+    // React escapes the apostrophe in "Don't".
+    for (const line of HERO.headline) expect(html).toContain(line.replaceAll("'", "&#x27;"));
     expect(html).toContain(HERO.badge);
     expect(html).toContain(OG_SAMPLE);
   });

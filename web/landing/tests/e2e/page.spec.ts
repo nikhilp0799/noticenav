@@ -62,26 +62,41 @@ test("a new visitor gets a palette and a planned price that stick; reviews chang
   const { nw_palette: cookie, nw_offer: offer } = await jar();
   expect(PALETTES).toContain(cookie?.value);
   expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax" });
-  expect(["case_pass", "pack_3"]).toContain(offer?.value);
+  // The price with the price test's version.
+  expect(["case_pass.v2", "pack_3.v2"]).toContain(offer?.value);
+  const shownOffer = offer?.value.replace(".v2", "");
   expect(offer).toMatchObject({ httpOnly: true, sameSite: "Lax" });
   expect(Object.keys(await jar()).sort()).toEqual(["nw_offer", "nw_palette"]); // the only two
   await page.reload();
   await expect(page.locator(`div[data-palette="${cookie?.value}"]`)).toBeVisible();
-  await expect(page.locator(`div[data-offer="${offer?.value}"]`)).toBeVisible();
+  await expect(page.locator(`div[data-offer="${shownOffer}"]`)).toBeVisible();
   // Only the assigned price is on the page.
-  const name = offer?.value === "case_pass" ? "Case pass" : "3-letter pack";
-  const otherName = offer?.value === "case_pass" ? "3-letter pack" : "Case pass";
+  const name = shownOffer === "case_pass" ? "Case pass" : "3-letter pack";
+  const otherName = shownOffer === "case_pass" ? "3-letter pack" : "Case pass";
   await expect(page.locator("#pricing")).toContainText(name);
   await expect(page.locator("body")).not.toContainText(otherName);
 
   const other = PALETTES.find((p) => p !== cookie?.value) ?? PALETTES[0];
-  const otherOffer = offer?.value === "case_pass" ? "pack_3" : "case_pass";
+  const otherOffer = shownOffer === "case_pass" ? "pack_3" : "case_pass";
   await page.goto(`/?theme=${other}&offer=${otherOffer}`);
   await expect(page.locator(`div[data-palette="${other}"]`)).toBeVisible();
   await expect(page.locator(`div[data-offer="${otherOffer}"]`)).toBeVisible();
   const after = await jar();
   expect([after.nw_palette?.value, after.nw_offer?.value]).toEqual([cookie?.value, offer?.value]);
   await context.close();
+
+  // A visitor from version 1 (the bare price name) gets a price again, under version 2.
+  const old = await browser.newContext({ userAgent: BROWSER_UA });
+  await old.addCookies([
+    { name: "nw_palette", value: String(cookie?.value), url: page.url() },
+    { name: "nw_offer", value: "case_pass", url: page.url() },
+  ]);
+  const oldPage = await old.newPage();
+  await oldPage.goto("/");
+  const again = Object.fromEntries((await old.cookies()).map((c) => [c.name, c.value]));
+  expect(["case_pass.v2", "pack_3.v2"]).toContain(again.nw_offer);
+  expect(again.nw_palette).toBe(cookie?.value);
+  await old.close();
 });
 
 test("Remind me and a planned price: counted, honest, and on the results page", async ({
@@ -93,7 +108,11 @@ test("Remind me and a planned price: counted, honest, and on the results page", 
   const offer = await page.locator("div[data-offer]").getAttribute("data-offer");
   const label = offer === "case_pass" ? "Case pass, about $5" : "3-letter pack, about $9";
 
-  // The deadline, step by step, then the reminder.
+  // The renewal lead, then the deadline, step by step, then the reminder.
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Don't lose your benefits over a letter.",
+  );
+  await expect(page.locator("#pricing")).toContainText("All pages of one letter count as one.");
   await page.getByRole("button", { name: "Show what matters" }).click();
   const note = page.locator("#note-deadline");
   await expect(note.getByRole("list", { name: "The deadline, step by step" })).toHaveText(
@@ -119,6 +138,19 @@ test("Remind me and a planned price: counted, honest, and on the results page", 
   await expect(page.locator("#offer-box").getByRole("status")).toHaveText(
     "You're on the list already.",
   );
+
+  // What would you need next? One tap, counted.
+  const answered = page.waitForResponse("**/api/next-step");
+  await page
+    .getByRole("group", { name: "What would you need next?" })
+    .getByRole("button", {
+      name: "Check my reply",
+    })
+    .click();
+  expect((await answered).status()).toBe(200);
+  await expect(page.locator("#xray").getByRole("status").last()).toContainText(
+    "You chose: Check my reply.",
+  );
   await context.close();
 
   const admin = await browser.newContext({
@@ -126,13 +158,20 @@ test("Remind me and a planned price: counted, honest, and on the results page", 
   });
   const results = await admin.newPage();
   await results.goto("/admin/results");
-  const table = results.getByRole("table", { name: "Planned price and Remind me" });
-  const cells = async (name: string | RegExp) =>
-    (await table.getByRole("row", { name }).locator("td").allTextContents()).map(Number);
-  const [shown, clicks] = await cells(label);
+  const cells = async (table: string, name: string | RegExp) =>
+    (
+      await results
+        .getByRole("table", { name: table })
+        .getByRole("row", { name })
+        .locator("td")
+        .allTextContents()
+    ).map(Number);
+  const [shown, clicks] = await cells("Planned price, version 2 (current)", label);
   expect(shown).toBeGreaterThanOrEqual(1);
   expect(clicks).toBe(1);
-  expect((await cells(/Remind me/))[1]).toBe(1);
+  expect((await cells("Letter X-ray", /Remind me/))[1]).toBe(1);
+  await expect(results.locator("#summary")).toContainText("What would you need next? (1 answers)");
+  await expect(results.locator("#summary")).toContainText("Check my reply1 (100 %)");
   expect(await axe(results)).toEqual([]);
   await admin.close();
 });
@@ -191,12 +230,12 @@ test("the survey from the hero card: one step at a time, stored with its placeme
   await chip("Tax forms").click();
   await expect(card.getByRole("checkbox", { name: /Tax forms/ })).toBeChecked();
   expect(await page.evaluate(() => window.scrollY)).toBe(before);
-  await expect(card.getByText("1 of 6", { exact: true })).toBeVisible();
+  await expect(card.getByText("1 of 8", { exact: true })).toBeVisible();
   await card.getByRole("button", { name: "Next" }).click();
 
   // Step 2, then two one-tap questions that move on by themselves.
   await expect.poll(focused).toBe("hero-happened-question");
-  await expect(card.getByText("2 of 6", { exact: true })).toBeVisible();
+  await expect(card.getByText("2 of 8", { exact: true })).toBeVisible();
   await measure();
   await chip("Spent hours on it").click();
   await card.getByRole("button", { name: "Next" }).click();
@@ -208,15 +247,21 @@ test("the survey from the hero card: one step at a time, stored with its placeme
   await chip("About $3 a month").click();
 
   // The optional steps, with Back to check an answer on the way.
+  await expect.poll(focused).toBe("hero-urgent-question");
+  await measure();
+  await chip("About $10").click();
+  await expect.poll(focused).toBe("hero-whom-question");
+  await measure();
+  await chip("Someone I help at work").click();
   await expect.poll(focused).toBe("hero-worst-question");
   await measure();
   await card.getByRole("button", { name: "Back" }).click();
-  await expect(card.getByRole("radio", { name: "About $3 a month" })).toBeChecked();
+  await expect(card.getByRole("radio", { name: "Someone I help at work" })).toBeChecked();
   await card.getByRole("button", { name: "Next" }).click();
   await card.getByLabel(/The worst one/).fill("Notice for case 123456789 arrived late");
   await card.getByRole("button", { name: "Next" }).click();
   await expect.poll(focused).toBe("hero-email-question");
-  await expect(card.getByText("6 of 6", { exact: true })).toBeVisible();
+  await expect(card.getByText("8 of 8", { exact: true })).toBeVisible();
   await measure();
   // The card keeps its height from step to step, so the page never jumps.
   expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
@@ -376,6 +421,6 @@ test("link previews: a large-image card and a 1200 x 630 PNG for Open Graph and 
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   }
   expect(await meta("property", "og:image:alt")).toContain(
-    "Catch mistakes before you send a form.",
+    "Don't lose your benefits over a letter.",
   );
 });

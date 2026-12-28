@@ -21,7 +21,7 @@ import {
   marksInOrder,
   monthDay,
 } from "@/content/sample-letter";
-import { EARLY_ACCESS, FAQ, HERO, PRICING, XRAY } from "@/content/copy";
+import { EARLY_ACCESS, FAQ, HERO, XRAY } from "@/content/copy";
 import { Pricing } from "@/components/Pricing";
 import type { Offer } from "@/content/questions";
 
@@ -84,11 +84,18 @@ describe("survey branching", () => {
     const user = userEvent.setup();
     renderSurvey();
     expect(bottom().queryByLabelText(/The worst one/)).toBeNull();
-    expect(bottom().getByLabelText(/^5\. Email for early access/)).toBeTruthy();
+    expect(bottom().queryByRole("group", { name: /Who was the letter for/ })).toBeNull();
+    expect(
+      bottom().getByRole("group", {
+        name: "5. What would you pay to get one urgent letter handled?",
+      }),
+    ).toBeTruthy();
+    expect(bottom().getByLabelText(/^6\. Email for early access/)).toBeTruthy();
 
     await user.click(q("Tax forms"));
-    const worst = bottom().getByLabelText(/The worst one/);
-    expect(bottom().getByLabelText(/^6\. Email for early access/)).toBeTruthy();
+    const worst = bottom().getByLabelText(/^7\. The worst one/);
+    expect(bottom().getByRole("group", { name: "6. Who was the letter for?" })).toBeTruthy();
+    expect(bottom().getByLabelText(/^8\. Email for early access/)).toBeTruthy();
     await user.type(worst, "IRS notice");
     await user.click(q("Tax forms"));
     expect(bottom().queryByLabelText(/The worst one/)).toBeNull();
@@ -131,6 +138,8 @@ describe("survey branching", () => {
     await user.click(q("Benefit notices"));
     await user.click(bottom().getByRole("radio", { name: "Maybe" }));
     await user.click(bottom().getByRole("radio", { name: "Pay per use" }));
+    await user.click(bottom().getByRole("radio", { name: "About $10" }));
+    await user.click(bottom().getByRole("radio", { name: "A parent or family member" }));
     await user.type(bottom().getByLabelText(/Email for early access/), "me@example.org");
     await user.click(bottom().getByRole("button", { name: "Send my answers" }));
 
@@ -141,6 +150,8 @@ describe("survey branching", () => {
       q2: [],
       q3: "maybe",
       q4: "pay_per_use",
+      urgentPrice: "about_10",
+      forWhom: "family",
       email: "me@example.org",
       palette: "slate_teal",
       themeOverride: true,
@@ -195,20 +206,29 @@ describe("hero survey card", () => {
   const heroBox = (name: string) => hero().getByRole("checkbox", { name: new RegExp(name) });
   const heroRadio = (name: string) => hero().getByRole("radio", { name });
 
-  it("shows the worst-one step only once a document is ticked", () => {
-    expect(stepsFor(0)).toEqual(["docs", "happened", "use", "pay", "email"]);
-    expect(stepsFor(2)).toEqual(["docs", "happened", "use", "pay", "worst", "email"]);
+  it("shows the who-for and worst-one steps only once a document is ticked", () => {
+    expect(stepsFor(0)).toEqual(["docs", "happened", "use", "pay", "urgent", "email"]);
+    expect(stepsFor(2)).toEqual([
+      "docs",
+      "happened",
+      "use",
+      "pay",
+      "urgent",
+      "whom",
+      "worst",
+      "email",
+    ]);
   });
 
   it("ticks a document in place, shared with the bottom section, and scrolls nowhere", async () => {
     const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
     const user = userEvent.setup();
     renderSurvey();
-    progress("1 of 5");
+    progress("1 of 6");
     await user.click(heroBox("Tax forms"));
     expect((heroBox("Tax forms") as HTMLInputElement).checked).toBe(true);
     expect((q("Tax forms") as HTMLInputElement).checked).toBe(true); // one shared state
-    progress("1 of 6");
+    progress("1 of 8");
     expect(scroll).not.toHaveBeenCalled();
     // The reverse: a tick in the bottom section shows in the card.
     await user.click(q("Legal papers"));
@@ -221,15 +241,15 @@ describe("hero survey card", () => {
     expect(hero().queryByRole("button", { name: "Back" })).toBeNull();
     await user.click(next());
     expect(focusedId()).toBe("hero-happened-question");
-    expect(hero().getByText("Question 2 of 5")).toBeTruthy();
-    progress("2 of 5");
+    expect(hero().getByText("Question 2 of 6")).toBeTruthy();
+    progress("2 of 6");
     // Steps not shown are out of reach.
     expect(hero().queryByRole("checkbox", { name: /Tax forms/ })).toBeNull();
     const docs = document.getElementById("hero-docs-question")?.closest("fieldset");
     expect(docs?.hasAttribute("inert")).toBe(true);
     await user.click(hero().getByRole("button", { name: "Back" }));
     expect(focusedId()).toBe("hero-docs-question");
-    expect(hero().getByText("Question 1 of 5")).toBeTruthy();
+    expect(hero().getByText("Question 1 of 6")).toBeTruthy();
   });
 
   it("moves on after one tap on a one-choice question, but not on arrow keys", async () => {
@@ -280,8 +300,13 @@ describe("hero survey card", () => {
     await user.click(heroRadio("Yes"));
     await waitFor(() => expect(focusedId()).toBe("hero-pay-question"));
     await user.click(heroRadio("About $5 a month"));
+    await waitFor(() => expect(focusedId()).toBe("hero-urgent-question"));
+    progress("5 of 8");
+    await user.click(heroRadio("About $2"));
+    await waitFor(() => expect(focusedId()).toBe("hero-whom-question"));
+    await user.click(heroRadio("Someone I help at work"));
     await waitFor(() => expect(focusedId()).toBe("hero-worst-question"));
-    progress("5 of 6");
+    progress("7 of 8");
     await user.type(hero().getByLabelText(/The worst one/), "Renewal form came late");
     await user.click(next());
     expect(focusedId()).toBe("hero-email-question");
@@ -294,6 +319,8 @@ describe("hero survey card", () => {
       q2: ["missed_deadline"],
       q3: "yes",
       q4: "about_5",
+      urgentPrice: "about_2",
+      forWhom: "work",
       worst: "Renewal form came late",
       email: "me@example.org",
       palette: "harbor_sage",
@@ -311,7 +338,7 @@ describe("hero survey card", () => {
     expect(screen.getByText("Thanks, you've already answered.")).toBeTruthy();
   });
 
-  it("skips the optional steps: Skip clears the worst one, and on the email step sends", async () => {
+  it("skips the optional steps: Skip clears the answer, and on the email step sends", async () => {
     const user = userEvent.setup();
     renderSurvey();
     await user.click(heroBox("Medical bills"));
@@ -319,8 +346,18 @@ describe("hero survey card", () => {
     await user.click(next());
     await user.click(heroRadio("No"));
     await waitFor(() => expect(focusedId()).toBe("hero-pay-question"));
+    expect(hero().queryByRole("button", { name: "Skip" })).toBeNull(); // Q4 is required
     await user.click(heroRadio("Pay per use"));
-    await waitFor(() => expect(focusedId()).toBe("hero-worst-question"));
+    await waitFor(() => expect(focusedId()).toBe("hero-urgent-question"));
+    // A tap answers and moves on; Back then Skip takes the answer away again.
+    await user.click(heroRadio("More"));
+    await waitFor(() => expect(focusedId()).toBe("hero-whom-question"));
+    await user.click(hero().getByRole("button", { name: "Back" }));
+    await user.click(hero().getByRole("button", { name: "Skip" }));
+    expect(focusedId()).toBe("hero-whom-question");
+    expect((bottom().getByRole("radio", { name: "More" }) as HTMLInputElement).checked).toBe(false);
+    await user.click(hero().getByRole("button", { name: "Skip" }));
+    expect(focusedId()).toBe("hero-worst-question");
     await user.type(hero().getByLabelText(/The worst one/), "Too long a story");
     await user.click(hero().getByRole("button", { name: "Skip" }));
     expect(focusedId()).toBe("hero-email-question");
@@ -328,7 +365,13 @@ describe("hero survey card", () => {
     const skip = hero().getByRole("button", { name: "Skip" });
     expect(skip.getAttribute("aria-describedby")).toBe("hero-skip-hint");
     await user.click(skip);
-    expect(sent[0]?.body).toMatchObject({ worst: "", email: "", placement: "hero" });
+    expect(sent[0]?.body).toMatchObject({
+      urgentPrice: "",
+      forWhom: "",
+      worst: "",
+      email: "",
+      placement: "hero",
+    });
     expect((await hero().findByRole("status")).textContent).not.toMatch(/email you/);
   });
 
@@ -340,7 +383,9 @@ describe("hero survey card", () => {
     await user.click(heroRadio("Yes"));
     await waitFor(() => expect(focusedId()).toBe("hero-pay-question"));
     await user.click(heroRadio("A family plan"));
-    await waitFor(() => expect(focusedId()).toBe("hero-email-question"));
+    await waitFor(() => expect(focusedId()).toBe("hero-urgent-question"));
+    await user.click(next()); // optional: Next with no answer moves on
+    expect(focusedId()).toBe("hero-email-question");
     await user.type(hero().getByLabelText(/Email for early access/), "not-an-email");
     await user.keyboard("{Enter}");
     expect(sent).toEqual([]);
@@ -358,7 +403,9 @@ describe("hero survey card", () => {
     await user.click(heroRadio("Yes"));
     await waitFor(() => expect(focusedId()).toBe("hero-pay-question"));
     await user.click(heroRadio("About $3 a month"));
-    await waitFor(() => expect(focusedId()).toBe("hero-email-question"));
+    await waitFor(() => expect(focusedId()).toBe("hero-urgent-question"));
+    await user.click(next());
+    expect(focusedId()).toBe("hero-email-question");
     await user.click(hero().getByRole("button", { name: "Send my answers" }));
     await waitFor(() => expect(focusedId()).toBe("hero-pay-question"));
     expect(hero().getByText("Pick one")).toBeTruthy();
@@ -518,17 +565,55 @@ describe("the deadline math and the reminder", () => {
   });
 });
 
+describe("What would you need next?", () => {
+  it("counts one tap, says thanks, and asks no more in this page view", async () => {
+    const user = userEvent.setup();
+    renderXray();
+    const group = screen.getByRole("group", { name: "What would you need next?" });
+    expect(
+      within(group)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual([
+      "Check my reply",
+      "Read the next letter about this",
+      "Set a deadline reminder",
+      "Nothing, I'm done",
+    ]);
+    await user.click(
+      within(group).getByRole("button", { name: "Read the next letter about this" }),
+    );
+    expect(sent).toEqual([
+      { url: "/api/next-step", body: { answer: "next_letter", review: false } },
+    ]);
+    const thanks = screen.getByRole("status");
+    expect(thanks.textContent).toMatch(/Thanks.*You chose: Read the next letter about this\./);
+    expect(document.activeElement).toBe(thanks);
+    expect(screen.queryByRole("group", { name: "What would you need next?" })).toBeNull();
+  });
+
+  it("tags an answer given while reviewing", async () => {
+    window.history.replaceState(null, "", "/?theme=harbor_sage");
+    const user = userEvent.setup();
+    renderXray();
+    await user.click(screen.getByRole("button", { name: "Nothing, I'm done" }));
+    expect(sent).toEqual([{ url: "/api/next-step", body: { answer: "done", review: true } }]);
+  });
+});
+
 describe("the planned price", () => {
   it("shows the assigned option, counts a choice, and says payment isn't live", async () => {
     const user = userEvent.setup();
     renderPricing("case_pass");
     const section = within(document.getElementById("pricing") as HTMLElement);
-    expect(section.getByText(PRICING.offers.case_pass.what)).toBeTruthy();
+    expect(section.getByText("One case, including follow-up letters for 30 days")).toBeTruthy();
+    expect(section.getByText("All pages of one letter count as one.")).toBeTruthy();
     expect(section.queryByText(/3-letter pack/)).toBeNull();
     const choose = section.getByRole("button", { name: "Choose Case pass" });
     await user.click(choose);
+    // The click says which version of the price test this page showed.
     expect(sent).toEqual([
-      { url: "/api/click", body: { target: "offer_case_pass", review: false } },
+      { url: "/api/click", body: { target: "offer_case_pass", review: false, version: 2 } },
     ]);
     expect(document.activeElement?.textContent).toBe("Payment isn't live yet");
     expect(section.getByText(/nothing to buy and nothing is charged/)).toBeTruthy();
@@ -540,7 +625,10 @@ describe("the planned price", () => {
     const user = userEvent.setup();
     renderPricing("pack_3");
     await user.click(screen.getByRole("button", { name: "Choose 3-letter pack" }));
-    expect(sent).toEqual([{ url: "/api/click", body: { target: "offer_pack_3", review: true } }]);
+    expect(screen.getByText("All pages of one letter count as one.")).toBeTruthy();
+    expect(sent).toEqual([
+      { url: "/api/click", body: { target: "offer_pack_3", review: true, version: 2 } },
+    ]);
   });
 
   it("knows an email already joined from the survey", async () => {
@@ -666,7 +754,20 @@ describe("the whole page", () => {
     expect(text).toContain("In development");
     expect(text).toContain("Planned pricing, not final");
     expect(text).toContain("not audited guarantees");
-    expect(text).toContain("Sample letter, made up for this page");
+    expect(text).toContain("Sample renewal letter for a made-up state health program");
+
+    // Benefit renewals lead; any confusing letter stays the broader promise.
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "Don't lose your benefits over a letter.Understand any confusing letter.",
+    );
+    expect(text).toContain("Medicaid and SNAP renewal notices");
+    expect(
+      screen.getByRole("heading", { name: "See what a renewal letter is really asking" }),
+    ).toBeTruthy();
+    // "What would you need next?" closes the X-ray section.
+    const xray = document.getElementById("xray") as HTMLElement;
+    expect(within(xray).getByRole("group", { name: "What would you need next?" })).toBeTruthy();
+    expect(text).toContain("All pages of one letter count as one.");
     expect(text).not.toMatch(/never leaves? your phone|nothing leaves your phone|works offline/i);
     expect(text).not.toMatch(/trusted by|testimonial|\d[\d,]* (users|people use)/i);
     expect(text).not.toMatch(/mailto:|@[a-z]+\.[a-z]/i); // no contact email anywhere

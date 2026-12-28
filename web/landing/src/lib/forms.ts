@@ -1,6 +1,6 @@
 /**
- * The survey, "Talk to us", early-access and click schemas, shared by the browser and the server routes, so
- * both check the same rules.
+ * The survey, "Talk to us", early-access, click and next-step schemas, shared by the browser
+ * and the server routes, so both check the same rules.
  */
 import { z } from "zod";
 
@@ -10,12 +10,16 @@ import {
   DOCUMENTS,
   EMAIL_MAX,
   FAIR_PRICE,
+  FOR_WHOM,
   HAPPENED,
   MESSAGE_MAX,
   NAME_MAX,
+  NEXT_STEPS,
   NOTHING_WRONG,
+  OFFER_TEST,
   ORG_MAX,
   PLACEMENTS,
+  URGENT_PRICE,
   WORST_MAX,
   WOULD_USE,
 } from "@/content/questions";
@@ -26,8 +30,9 @@ import { sanitiseUtm } from "./utm";
 // policy (no 'unsafe-eval') blocks and the browser reports.
 z.config({ jitless: true });
 
-/** 2 (2026-12-25): Q4 gained "One price per case". */
-export const SURVEY_SCHEMA_VERSION = 2;
+/** 2 (2026-12-25): Q4 gained "One price per case". 3 (2026-12-26): two optional questions,
+ * who the letter was for and what one urgent letter is worth. */
+export const SURVEY_SCHEMA_VERSION = 3;
 
 const unique = <T>(items: readonly T[]) => new Set(items).size === items.length;
 
@@ -37,6 +42,13 @@ const optionalText = (max: number, message: string) =>
     .string()
     .trim()
     .max(max, message)
+    .optional()
+    .transform((v) => (v ? v : null));
+
+/** An optional one-tap answer: unanswered ("" or missing) becomes null. */
+const optionalChoice = <V extends string>(values: readonly [V, ...V[]]) =>
+  z
+    .union([z.enum(values), z.literal("")])
     .optional()
     .transform((v) => (v ? v : null));
 
@@ -66,6 +78,9 @@ export const surveySchema = z
       }),
     q3: z.enum(WOULD_USE.values, { error: "Please choose yes, maybe or no." }),
     q4: z.enum(FAIR_PRICE.values, { error: "Please choose what feels fair." }),
+    // Optional, and missing from a page loaded before they existed: stored as null.
+    urgentPrice: optionalChoice(URGENT_PRICE.values),
+    forWhom: optionalChoice(FOR_WHOM.values),
     worst: optionalText(WORST_MAX, `Please keep it under ${WORST_MAX} characters.`),
     email: optionalEmail,
     palette: z.enum(PALETTES),
@@ -79,8 +94,13 @@ export const surveySchema = z
       .transform((v) => v ?? null),
     ...spamFields,
   })
-  // Q5 is asked only when Q1 has an answer; without one it is dropped, never stored.
-  .transform((s) => ({ ...s, worst: s.q1.length > 0 ? s.worst : null }));
+  // "Who was the letter for?" and Q5 are asked only when Q1 has an answer; without one they
+  // are dropped, never stored.
+  .transform((s) => ({
+    ...s,
+    forWhom: s.q1.length > 0 ? s.forWhom : null,
+    worst: s.q1.length > 0 ? s.worst : null,
+  }));
 
 export type SurveyInput = z.input<typeof surveySchema>;
 export type Survey = z.output<typeof surveySchema>;
@@ -116,13 +136,26 @@ export const earlyAccessSchema = z.object({
 
 export type EarlyAccess = z.output<typeof earlyAccessSchema>;
 
-/** A counted click. `review` is true when the page was opened with `?theme=` or `?offer=`. */
+/**
+ * A counted click. `review` is true when the page was opened with `?theme=` or `?offer=`.
+ * `version` is the price test's version the page showed; a page loaded before versions
+ * were sent showed version 1.
+ */
 export const clickSchema = z.object({
   target: z.enum(CLICK_TARGETS.values),
   review: z.boolean(),
+  version: z.number().int().min(1).max(OFFER_TEST.version).optional().default(1),
 });
 
 export type Click = z.output<typeof clickSchema>;
+
+/** An answer to "What would you need next?" after the Letter X-ray. */
+export const nextStepSchema = z.object({
+  answer: z.enum(NEXT_STEPS.values),
+  review: z.boolean(),
+});
+
+export type NextStepAnswer = z.output<typeof nextStepSchema>;
 
 export type ContactInput = z.input<typeof contactSchema>;
 export type Contact = z.output<typeof contactSchema>;

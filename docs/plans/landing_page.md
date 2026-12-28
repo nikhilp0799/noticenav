@@ -713,3 +713,124 @@ early-access email can now come from.
   in `web/landing/screenshots/additions/` (gitignored).
 - **Deploying:** run `npm run db:migrate` against Neon first. Until then the build check
   stops the deploy, naming `003_offer_test.sql`.
+
+## Change 2026-12-26: benefit renewals lead, price test version 2, two survey questions and a next-step question
+
+**Why:** new founder feedback. Five changes; the rest of the page stays as it was.
+
+### What changed
+
+1. **Benefit renewals lead.** "Any confusing letter" stays as the broader promise.
+   - Hero headline: "Don't lose your benefits over a letter." / "Understand any confusing
+     letter." The subhead names Medicaid and SNAP renewal notices.
+   - The Letter X-ray is now "See what a renewal letter is really asking". Its lead says
+     people can lose Medicaid or SNAP over a renewal letter even when they still qualify
+     (the project README cites KFF on procedural disenrollment), and that renewal notices
+     are the first letters noticewise is being built to read.
+   - The sample is called a renewal letter for a made-up state health program, like
+     Medicaid. The letter itself is unchanged.
+   - The page title, description and link-preview text follow the new headline.
+2. **Price test, version 2.** The Case pass is now "One case, including follow-up letters
+   for 30 days", about $5. The 3-letter pack stays (never expires, about $9).
+   - `OFFER_TEST.version` is 2 (`src/content/questions.ts`). The `nw_offer` cookie now
+     holds the price with the version (`case_pass.v2`). A visitor holding a version 1
+     cookie gets a price again on their next visit, and is counted under version 2.
+   - Price clicks carry the version their page showed. A page loaded before this deploy
+     sends none, and its click counts as version 1.
+   - `/admin/results` shows one table per version, the current one first, so old and new
+     clicks are never added together.
+3. **"All pages of one letter count as one."** It sits under the option, with a tick, in
+   both arms of the test.
+4. **Two optional one-tap questions in the survey** (survey version 3):
+   - "What would you pay to get one urgent letter handled?" (Nothing / About $2 / About $5
+     / About $10 / More), asked of everyone, right after Q4;
+   - "Who was the letter for?" (Me / A parent or family member / Someone I help at work),
+     asked once a document is ticked, like the worst-one question, and dropped without one.
+   - In the hero card each is one step with Skip. A tap answers and moves on; Skip clears
+     the answer. The card has 6 steps without a document and 8 with one.
+   - The bottom section numbers its questions as they are shown.
+   - The lead now says "Up to eight quick questions, mostly taps, and only two need an
+     answer. About a minute."
+5. **"What would you need next?" after the X-ray.** It shows four buttons (Check my reply /
+   Read the next letter about this / Set a deadline reminder / Nothing, I'm done).
+   - One tap counts that answer and thanks the visitor, naming the choice. That is one
+     answer per page view.
+   - `/admin/results` shows the answers per option, beside the Remind me row.
+
+**Data** (migration `004_renewals_and_price_v2.sql`). It only adds tables and nullable
+columns, so the live deploy keeps working once it is applied. A test runs the previous
+deploy's own statements against the migrated database.
+- **`offer_test_visits(day, version, offer, count)` and
+  `offer_test_clicks(day, version, offer, review, count)`:** version 2 and later. 003's
+  `offer_visits` and the price rows in `clicks` keep version 1.
+- **`next_steps(day, answer, review, count)`:** answers given while reviewing are kept
+  apart.
+- **`survey_responses.for_whom` and `survey_responses.urgent_price`:** nullable, with
+  checks on the allowed answers.
+- **`/api/next-step`** works like `/api/click`: it is size-limited, rate-limited (10 per
+  10 minutes per sender, as an in-memory HMAC) and capped at 5,000 a day. A refused count
+  never shows an error. The two share one handler (`src/lib/clicks.ts`).
+- **The privacy notice's "Button counts"** now includes the next-step answer.
+
+### Interpretations to check
+
+- **The survey's first question is unchanged.** "Benefit notices" stays third among the
+  document types, so answers keep comparing with earlier ones. The lead is in the hero and
+  X-ray copy, as asked.
+- **"Bump the test version" covers both arms.** The 3-letter pack's offer is unchanged, but
+  its card gained the per-letter line, and the comparison is between the two arms. Both
+  are counted afresh under version 2. Remind me is not versioned.
+- **Version 1 lives in the old tables, not in a new column.** Adding the version to 003's
+  primary keys would have broken the live deploy's counting between the migration and
+  the new deploy. The README promises that migrations only add.
+- **Returning visitors are assigned again.** Their version 1 cookie no longer counts, so
+  version 2's "Shown to" includes people who saw version 1 before.
+- **The urgent-price question is asked of everyone, right after Q4. "Who was the letter
+  for?" is asked only once a document is ticked**, just before the worst-one question,
+  since both refer to that letter. Both come after the required questions, so they
+  can't cost a required answer.
+- **"What would you need next?" is always shown**, whether or not the X-ray was turned on.
+  It sits at the end of the X-ray section.
+- **SNAP is named, but the product's letter set has no SNAP notice yet.** Follow-up 29.
+
+### Results (2026-12-26, local production build)
+
+- **Unit tests:** 263 (252 before), with coverage at 98.9 % of statements and 96.6 % of
+  branches. New tests cover:
+  - the versioned cookie;
+  - version 1 and version 2 kept apart, including the previous deploy's own SQL run
+    against the migrated database;
+  - the two optional questions (stored, dropped without a document, shares of those who
+    answered);
+  - the next-step route and its limits;
+  - the hero card's new steps and Skip;
+  - the next-step buttons;
+  - the per-letter line;
+  - the renewal headline.
+- **End-to-end tests:** 17, in Google Chrome.
+  - axe finds no violations on the page or on `/admin/results`. It found one heading-order
+    problem on the results page, fixed before this run.
+  - A version 1 cookie (`nw_offer=case_pass`) gets a version 2 price on the next visit,
+    and the palette is kept.
+  - A price click, a Remind me click and a next-step answer reach their own tables on
+    `/admin/results`.
+  - The hero card was walked through all eight steps, on desktop and by thumb on a phone.
+- **Hero card:** 741 px tall at 390 x 844 (777 px under the header) and 653 px at
+  1440 x 900, both as before. The new steps are shorter than the price step, so the card
+  doesn't grow.
+- **Link preview:** checked by eye. The new headline fits the 1200 x 630 card on 5 lines.
+- **Lighthouse 13.9**, simulated throttling, pages opened with `?theme=`:
+
+| Palette | Preset | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| periwinkle_sand | mobile | 100 | 100 | 100 | 100 | 0.9 s | 10 ms | 0 |
+| periwinkle_sand | desktop | 100 | 100 | 100 | 100 | 0.2 s | 0 ms | 0 |
+| harbor_sage | mobile | 100 | 100 | 100 | 100 | 0.9 s | 10 ms | 0 |
+| harbor_sage | desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 ms | 0 |
+| slate_teal | mobile | 100 | 100 | 100 | 100 | 0.9 s | 10 ms | 0 |
+| slate_teal | desktop | 100 | 100 | 100 | 100 | 0.2 s | 0 ms | 0 |
+
+- **Screenshots:** `npm run screenshots` also captures the X-ray intro, the next-step
+  question before and after a tap, and the hero card's two new steps.
+- **Deploying:** run `npm run db:migrate` against Neon first. Until then the build check
+  stops the deploy, naming `004_renewals_and_price_v2.sql`.

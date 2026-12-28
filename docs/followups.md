@@ -10,7 +10,7 @@ what unblocks it.
   [data_card.md](data_card.md) and the plans' limitations sections. Later README steps are
   not listed either, unless an earlier step handed them a specific piece of work.
 
-Last reviewed: 2026-12-25.
+Last reviewed: 2026-12-26.
 
 ## Waiting for the shoot's photos to be reviewed
 
@@ -201,7 +201,11 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
 19. **Choose the palette and the price.**
     - *From:* [plans/landing_page.md](plans/landing_page.md) (the A/B test, the pricing
       question and, since 2026-12-25, the planned-price fake door: Case pass about $5
-      against a 3-letter pack about $9).
+      against a 3-letter pack about $9). Version 2 of the price test started 2026-12-26
+      (the Case pass now covers 30 days); read its own table, since version 1's counts
+      answer a different offer. The survey's optional "What would you pay to get one
+      urgent letter handled?" and the "What would you need next?" answers feed the same
+      decision.
     - *Why it waits:* it needs responses and clicks. Small samples mislead, and the results
       page shows a 95 % interval per palette and per price for this reason.
     - *Unblocked by:* enough responses and clicks that the intervals stop overlapping, or a
@@ -236,6 +240,19 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
     - *Unblocked by:* Step 7's verifier and Step 8's evaluation harness. Add photos with the
       name and address covered to the evaluation set and check that deadline, amount and
       what-to-send answers come out the same; drop or reword the line if they don't.
+29. **SNAP renewal letters in the product's letter set.**
+    - *From:* [plans/landing_page.md](plans/landing_page.md), "Change 2026-12-26". The page
+      now leads with Medicaid and SNAP renewal notices. The synthetic letter set has one
+      template, a health coverage (Medicaid-like) renewal
+      (`data/templates/coverage_renewal_request`); there is no SNAP recertification
+      notice, and no test of one.
+    - *Why it waits:* adding a template is data work for the steps that build and evaluate
+      the reader, not for the landing page; and while a campaign depends on the template
+      files they are not edited.
+    - *Unblocked by:* the next template round. Add a SNAP recertification notice (interview
+      date, documents, the date benefits stop) and include it in the evaluation set before
+      the app is offered for SNAP letters. Until then, the page's sample stays a health
+      coverage renewal.
 
 ## Done
 

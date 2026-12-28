@@ -62,12 +62,18 @@ test("the survey from the hero card on a phone, by thumb", async ({ page }) => {
   const yes = await thumbSized("Yes");
   expect(yes.width).toBeGreaterThan((await box("#hero-survey")).width * 0.6); // one per row
   await chip("Yes").tap();
-  await expect(card.getByText("4 of 6", { exact: true })).toBeVisible();
+  await expect(card.getByText("4 of 8", { exact: true })).toBeVisible();
   await thumbSized("Only if it's free");
   await chip("Only if it's free").tap();
-  await expect(card.getByText("5 of 6", { exact: true })).toBeVisible();
+  await expect(card.getByText("5 of 8", { exact: true })).toBeVisible();
+  await thumbSized("About $10");
+  await chip("About $10").tap();
+  await expect(card.getByText("6 of 8", { exact: true })).toBeVisible();
+  await thumbSized("A parent or family member");
   await card.getByRole("button", { name: "Skip" }).tap();
-  await expect(card.getByText("6 of 6", { exact: true })).toBeVisible();
+  await expect(card.getByText("7 of 8", { exact: true })).toBeVisible();
+  await card.getByRole("button", { name: "Skip" }).tap();
+  await expect(card.getByText("8 of 8", { exact: true })).toBeVisible();
   await primary();
   await page.waitForTimeout(3100);
   await card.getByRole("button", { name: "Send my answers" }).tap();

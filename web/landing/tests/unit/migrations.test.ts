@@ -15,7 +15,7 @@ import {
   pendingMigrations,
   statements,
 } from "@/lib/migrate";
-import { PgStore, setStore, type Row, type Sql } from "@/lib/store";
+import { PgStore, localStore, setStore, type Row, type Sql } from "@/lib/store";
 
 /** An in-memory Postgres with only the first migration applied: production after a deploy
  * whose `npm run db:migrate` was not run yet. */
@@ -97,15 +97,22 @@ describe("a database one migration behind the code (the 2026-12-24 outage)", () 
     expect(await pendingMigrations(store.sql)).toEqual([
       "002_survey_placement.sql",
       "003_offer_test.sql",
+      "004_renewals_and_price_v2.sql",
     ]);
     const gate = await migrationGate({ DATABASE_URL: "x" }, () => store.sql);
     expect(gate.code).toBe(1);
-    expect(gate.message).toContain("002_survey_placement.sql, 003_offer_test.sql");
+    expect(gate.message).toContain(
+      "002_survey_placement.sql, 003_offer_test.sql, 004_renewals_and_price_v2.sql",
+    );
     expect(gate.message).toContain(
       "DATABASE_URL_UNPOOLED='<Neon direct connection string>' npm run db:migrate",
     );
 
-    expect(await migrate(store.sql)).toEqual(["002_survey_placement.sql", "003_offer_test.sql"]);
+    expect(await migrate(store.sql)).toEqual([
+      "002_survey_placement.sql",
+      "003_offer_test.sql",
+      "004_renewals_and_price_v2.sql",
+    ]);
     expect((await postSurvey(post("/api/survey", survey))).status).toBe(200);
     expect((await store.results()).placements).toEqual({ hero: 1 });
     expect(await store.contacts()).toHaveLength(1);
@@ -169,5 +176,35 @@ describe("the migration gate", () => {
     };
     expect(pkg.scripts.build).toMatch(/^npm run db:check && /);
     expect(pkg.scripts["db:check"]).toBe("tsx scripts/check-migrations.ts");
+  });
+});
+
+describe("migration 004 and the deploy already live", () => {
+  it("keeps the previous deploy's writes working, as version 1 of the price test", async () => {
+    const store = await localStore();
+    // The statements the deploy before 004 runs, word for word.
+    await store.sql(
+      `INSERT INTO offer_visits (day, offer, count) VALUES (current_date, $1, 1)
+       ON CONFLICT (day, offer) DO UPDATE SET count = offer_visits.count + 1`,
+      ["case_pass"],
+    );
+    await store.sql(
+      `INSERT INTO clicks (day, target, review, count) VALUES (current_date, $1, $2, 1)
+       ON CONFLICT (day, target, review) DO UPDATE SET count = clicks.count + 1`,
+      ["offer_case_pass", false],
+    );
+    await store.sql(
+      `INSERT INTO survey_responses
+         (schema_version, palette, theme_override, q1, q2, q3, q4, worst,
+          utm_source, utm_medium, utm_campaign, placement)
+       VALUES (2, 'harbor_sage', false, '{}', '{}', 'yes', 'per_case', NULL, NULL, NULL, NULL, 'hero')`,
+    );
+    const r = await store.results();
+    expect(r.offerTests.map((t) => [t.version, t.offers[0]])).toEqual([
+      [2, { key: "case_pass", visits: 0, clicks: 0 }],
+      [1, { key: "case_pass", visits: 1, clicks: 1 }],
+    ]);
+    expect(r.questions.q4).toEqual({ per_case: 1 });
+    expect(r.questions.urgentPrice).toEqual({});
   });
 });

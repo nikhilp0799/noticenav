@@ -1,10 +1,11 @@
 /**
  * Assignment for the two tests: the palette (A/B/C) and the planned price shown in the
  * pricing section (2026-12-25). A new visitor gets each at random, independently, kept in
- * two first-party cookies that hold only the name. `?theme=<palette>` and `?offer=<price>`
- * show one for review: a review assigns nothing and is not counted.
+ * two first-party cookies: the palette's name, and the price's name with the price test's
+ * version. `?theme=<palette>` and `?offer=<price>` show one for review: a review assigns
+ * nothing and is not counted.
  */
-import { OFFERS, isOffer, type Offer } from "@/content/questions";
+import { OFFERS, OFFER_TEST, isOffer, type Offer } from "@/content/questions";
 import { PALETTES, isPalette, type Palette } from "@/theme/palettes";
 
 export const PALETTE_COOKIE = "nw_palette";
@@ -58,6 +59,23 @@ export function resolvePalette(
 
 export type OfferResolution = { offer: Offer; override: boolean; assigned: boolean };
 
+/** The price cookie's value: the price and the test's version, as in `case_pass.v2`. */
+export function offerCookieValue(offer: Offer, version: number = OFFER_TEST.version): string {
+  return `${offer}.v${version}`;
+}
+
+/**
+ * The price a cookie holds, if it was assigned under the current version of the test. A
+ * cookie from an earlier version (version 1 held the bare name) gives none, so its visitor
+ * is assigned again and counted under this version.
+ */
+export function offerFromCookie(cookie: string | undefined): Offer | undefined {
+  const [offer, version, ...rest] = (cookie ?? "").split(".");
+  return isOffer(offer) && version === `v${OFFER_TEST.version}` && rest.length === 0
+    ? offer
+    : undefined;
+}
+
 /** The planned price, the same way: `?offer=`, the cookie, or (unless reviewing) at random. */
 export function resolveOffer(
   cookie: string | undefined,
@@ -65,8 +83,9 @@ export function resolveOffer(
   random?: () => number,
   review = false,
 ): OfferResolution {
+  const kept = offerFromCookie(cookie);
   if (isOffer(offerParam)) return { offer: offerParam, override: true, assigned: false };
-  if (isOffer(cookie)) return { offer: cookie, override: false, assigned: false };
+  if (kept) return { offer: kept, override: false, assigned: false };
   if (review) return { offer: OFFERS.values[0], override: true, assigned: false };
   return { offer: randomOffer(random), override: false, assigned: true };
 }

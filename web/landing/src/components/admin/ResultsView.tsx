@@ -2,22 +2,42 @@ import {
   CONTACT_KINDS,
   DOCUMENTS,
   FAIR_PRICE,
+  FOR_WHOM,
   HAPPENED,
+  NEXT_STEPS,
   OFFERS,
+  OFFER_TEST,
   PLACEMENTS,
+  URGENT_PRICE,
   WOULD_USE,
 } from "@/content/questions";
 import { percent, wilson } from "@/lib/stats";
-import type { ContactMessage, Counts, Funnel, OfferFunnel, Results } from "@/lib/store";
+import type { ContactMessage, Counts, Funnel, OfferTest, Results } from "@/lib/store";
 
 type Action = (form: FormData) => void | Promise<void>;
 
+/** `optional` ones are asked from survey version 3 (2026-12-26): their shares are of the
+ * people who answered them. */
 const QUESTIONS = [
   { key: "q1", title: "Q1 Which documents stressed you", labels: DOCUMENTS.label },
   { key: "q2", title: "Q2 What happened", labels: HAPPENED.label },
   { key: "q3", title: "Q3 Would use it", labels: WOULD_USE.label },
   { key: "q4", title: "Q4 What feels fair to pay", labels: FAIR_PRICE.label },
+  {
+    key: "urgentPrice",
+    title: "What would you pay to get one urgent letter handled (optional)",
+    labels: URGENT_PRICE.label,
+    optional: true,
+  },
+  {
+    key: "forWhom",
+    title: "Who was the letter for (optional)",
+    labels: FOR_WHOM.label,
+    optional: true,
+  },
 ] as const;
+
+const sum = (counts: Counts) => Object.values(counts).reduce((a, b) => a + b, 0);
 
 const DELETION = /\b(delete|deletion|remove|erase|forget|borrar|eliminar)\b/i;
 
@@ -163,71 +183,100 @@ export function PlacementTable({ counts, total }: { counts: Counts; total: numbe
   );
 }
 
-/** The planned-price test: visitors shown each option, clicks on it, and the click rate. */
-export function OfferTable({
-  offers,
+/** A click rate with its interval, for the price and X-ray tables. */
+function RateRow({ label, shown, clicks }: { label: string; shown: number; clicks: number }) {
+  const w = wilson(clicks, shown);
+  return (
+    <tr className="border-t border-border/40">
+      <th scope="row" className="py-1 pr-3 text-left font-semibold">
+        {label}
+      </th>
+      <td className="py-1 pr-3 text-right tabular-nums">{shown}</td>
+      <td className="py-1 pr-3 text-right tabular-nums">{clicks}</td>
+      <td className="py-1 pr-3 text-right tabular-nums">{percent(w.rate)}</td>
+      <td className="py-1 text-right tabular-nums">
+        {w.low === null ? "–" : `${percent(w.low)} to ${percent(w.high)}`}
+      </td>
+    </tr>
+  );
+}
+
+function RateHead({ first }: { first: string }) {
+  return (
+    <thead>
+      <tr className="text-left text-muted">
+        <th scope="col" className="py-1 pr-3">
+          {first}
+        </th>
+        <th scope="col" className="py-1 pr-3 text-right">
+          Shown to
+        </th>
+        <th scope="col" className="py-1 pr-3 text-right">
+          Clicks
+        </th>
+        <th scope="col" className="py-1 pr-3 text-right">
+          Click rate
+        </th>
+        <th scope="col" className="py-1 text-right">
+          95 % interval
+        </th>
+      </tr>
+    </thead>
+  );
+}
+
+/** One version of the planned-price test: visitors shown each option, and clicks on it. */
+export function OfferTable({ test }: { test: OfferTest }) {
+  const current = test.version === OFFER_TEST.version;
+  const about = OFFER_TEST.versions[test.version];
+  return (
+    <div>
+      <table className="w-full text-sm">
+        <caption className="mb-2 text-left text-lg font-bold">
+          Planned price, version {test.version}
+          {current ? " (current)" : " (ended)"}
+        </caption>
+        <RateHead first="Option" />
+        <tbody>
+          {test.offers.map((o) => (
+            <RateRow key={o.key} label={OFFERS.label[o.key]} shown={o.visits} clicks={o.clicks} />
+          ))}
+        </tbody>
+      </table>
+      {about ? (
+        <p className="mt-2 text-sm text-muted">
+          From {about.from}. {about.what}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** After the Letter X-ray: "Remind me" clicks, and the "What would you need next?" answers. */
+export function XrayResults({
   reminderClicks,
   visits,
+  nextSteps,
 }: {
-  offers: OfferFunnel[];
   reminderClicks: number;
   visits: number;
+  nextSteps: Counts;
 }) {
-  const rows = [
-    ...offers.map((o) => ({
-      key: o.key,
-      label: OFFERS.label[o.key],
-      shown: o.visits,
-      clicks: o.clicks,
-    })),
-    {
-      key: "reminder",
-      label: "Remind me (X-ray, everyone)",
-      shown: visits,
-      clicks: reminderClicks,
-    },
-  ];
+  const answers = sum(nextSteps);
   return (
-    <table className="w-full text-sm">
-      <caption className="mb-2 text-left text-lg font-bold">Planned price and Remind me</caption>
-      <thead>
-        <tr className="text-left text-muted">
-          <th scope="col" className="py-1 pr-3">
-            Button
-          </th>
-          <th scope="col" className="py-1 pr-3 text-right">
-            Shown to
-          </th>
-          <th scope="col" className="py-1 pr-3 text-right">
-            Clicks
-          </th>
-          <th scope="col" className="py-1 pr-3 text-right">
-            Click rate
-          </th>
-          <th scope="col" className="py-1 text-right">
-            95 % interval
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => {
-          const w = wilson(r.clicks, r.shown);
-          return (
-            <tr key={r.key} className="border-t border-border/40">
-              <th scope="row" className="py-1 pr-3 text-left font-semibold">
-                {r.label}
-              </th>
-              <td className="py-1 pr-3 text-right tabular-nums">{r.shown}</td>
-              <td className="py-1 pr-3 text-right tabular-nums">{r.clicks}</td>
-              <td className="py-1 pr-3 text-right tabular-nums">{percent(w.rate)}</td>
-              <td className="py-1 text-right tabular-nums">
-                {w.low === null ? "–" : `${percent(w.low)} to ${percent(w.high)}`}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <div className="grid gap-4">
+      <table className="w-full text-sm">
+        <caption className="mb-2 text-left text-lg font-bold">Letter X-ray</caption>
+        <RateHead first="Button" />
+        <tbody>
+          <RateRow label="Remind me (everyone)" shown={visits} clicks={reminderClicks} />
+        </tbody>
+      </table>
+      <div>
+        <h2 className="mb-2 font-bold">What would you need next? ({answers} answers)</h2>
+        <Bars counts={nextSteps} labels={NEXT_STEPS.label} total={answers} />
+      </div>
+    </div>
   );
 }
 
@@ -314,20 +363,33 @@ export function ResultsView({
             rows={results.channels}
           />
         </div>
-        <div className={card}>
-          <OfferTable
-            offers={results.offers}
-            reminderClicks={results.reminderClicks}
-            visits={results.visits}
-          />
-          <p className="mt-3 text-sm text-muted">
-            Each visitor is shown one planned price at random (from 2026-12-25); nothing can be
-            bought. Shown to: visitors assigned that price, whether or not they scrolled to it.
-            Clicks: at most one per button per page view, so a visitor who comes back can click
-            again. Remind me is compared with every counted visit.{" "}
+        <div className={`${card} grid gap-6`}>
+          {results.offerTests.map((test) => (
+            <OfferTable key={test.version} test={test} />
+          ))}
+          <p className="text-sm text-muted">
+            Each visitor is shown one planned price at random; nothing can be bought. Versions are
+            never added together: a visitor assigned under an earlier version is assigned again, and
+            counted again, under the new one. Shown to: visitors assigned that price, whether or not
+            they scrolled to it. Clicks: at most one per button per page view, so a visitor who
+            comes back can click again.{" "}
             {includeOverrides
               ? "Clicks made while reviewing are included."
               : `${results.reviewClicksExcluded} click(s) made while reviewing left out.`}
+          </p>
+        </div>
+        <div className={card}>
+          <XrayResults
+            reminderClicks={results.reminderClicks}
+            visits={results.visits}
+            nextSteps={results.nextSteps}
+          />
+          <p className="mt-3 text-sm text-muted">
+            Remind me is compared with every counted visit. The question was added on 2026-12-26;
+            one answer per page view.{" "}
+            {includeOverrides
+              ? "Answers given while reviewing are included."
+              : `${results.reviewNextExcluded} answer(s) given while reviewing left out.`}
           </p>
         </div>
         <div className={card}>
@@ -338,12 +400,25 @@ export function ResultsView({
           </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
-          {QUESTIONS.map((q) => (
-            <div key={q.key} className={card}>
-              <h2 className="mb-2 text-lg font-bold">{q.title}</h2>
-              <Bars counts={results.questions[q.key]} labels={q.labels} total={results.responses} />
-            </div>
-          ))}
+          {QUESTIONS.map((q) => {
+            const counts = results.questions[q.key];
+            const optional = "optional" in q;
+            return (
+              <div key={q.key} className={card}>
+                <h2 className="mb-2 text-lg font-bold">{q.title}</h2>
+                <Bars
+                  counts={counts}
+                  labels={q.labels}
+                  total={optional ? sum(counts) : results.responses}
+                />
+                {optional ? (
+                  <p className="mt-2 text-sm text-muted">
+                    {sum(counts)} answered. Asked from 2026-12-26; shares are of those who answered.
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
       </section>
 

@@ -16,6 +16,9 @@ export async function everything(store: PgStore): Promise<string> {
     "visits",
     "offer_visits",
     "clicks",
+    "offer_test_visits",
+    "offer_test_clicks",
+    "next_steps",
   ];
   const out: Record<string, unknown> = {};
   for (const t of tables) out[t] = await store.sql(`SELECT * FROM ${t}`);

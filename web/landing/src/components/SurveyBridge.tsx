@@ -13,9 +13,12 @@ import {
 
 import {
   NOTHING_WRONG,
+  OFFER_TEST,
+  targetOffer,
   type ClickTarget,
   type DocumentValue,
   type HappenedValue,
+  type NextStep,
   type Offer,
   type Placement,
 } from "@/content/questions";
@@ -30,6 +33,8 @@ export type Answers = {
   q2: HappenedValue[];
   q3: string;
   q4: string;
+  urgentPrice: string;
+  forWhom: string;
   worst: string;
   email: string;
 };
@@ -56,11 +61,22 @@ type Bridge = {
   /** Set once an email joined early access from this page, by either way in. */
   joined: boolean;
   join: (email: string, website: string) => Promise<SendResult>;
+  /** Counts an answer to "What would you need next?". Never waits, never fails visibly. */
+  answerNext: (answer: NextStep) => void;
 };
 
 export const CHECK_ANSWERS = "Please check the highlighted answers.";
 
-const EMPTY: Answers = { q1: [], q2: [], q3: "", q4: "", worst: "", email: "" };
+const EMPTY: Answers = {
+  q1: [],
+  q2: [],
+  q3: "",
+  q4: "",
+  urgentPrice: "",
+  forWhom: "",
+  worst: "",
+  email: "",
+};
 
 /** Ticks or unticks `value`; "Nothing went wrong" excludes every other answer. */
 export function toggleHappened(current: HappenedValue[], value: HappenedValue): HappenedValue[] {
@@ -102,8 +118,9 @@ export function SurveyBridge({
   const toggleDoc = useCallback((doc: DocumentValue) => {
     setAnswers((prev) => {
       const q1 = prev.q1.includes(doc) ? prev.q1.filter((d) => d !== doc) : [...prev.q1, doc];
-      // The "worst one" question hides without a document, and its answer goes with it.
-      return { ...prev, q1, worst: q1.length === 0 ? "" : prev.worst };
+      // "Who was it for?" and the "worst one" hide without a document, and their answers go
+      // with them.
+      return q1.length === 0 ? { ...prev, q1, forWhom: "", worst: "" } : { ...prev, q1 };
     });
   }, []);
 
@@ -153,7 +170,17 @@ export function SurveyBridge({
       if (tracked.current.has(target)) return;
       tracked.current.add(target);
       const review = isOverride(window.location.search, palette, offer);
-      void postJson("/api/click", { target, review });
+      // A price click says which version of the price test this page showed.
+      const version = targetOffer(target) ? { version: OFFER_TEST.version } : {};
+      void postJson("/api/click", { target, review, ...version });
+    },
+    [palette, offer],
+  );
+
+  const answerNext = useCallback(
+    (answer: NextStep) => {
+      const review = isOverride(window.location.search, palette, offer);
+      void postJson("/api/next-step", { answer, review });
     },
     [palette, offer],
   );
@@ -185,8 +212,23 @@ export function SurveyBridge({
       track,
       joined,
       join,
+      answerNext,
     }),
-    [palette, offer, answers, update, toggleDoc, toggle, check, sent, send, track, joined, join],
+    [
+      palette,
+      offer,
+      answers,
+      update,
+      toggleDoc,
+      toggle,
+      check,
+      sent,
+      send,
+      track,
+      joined,
+      join,
+      answerNext,
+    ],
   );
   return <BridgeContext.Provider value={value}>{children}</BridgeContext.Provider>;
 }

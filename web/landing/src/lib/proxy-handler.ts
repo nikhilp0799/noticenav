@@ -18,6 +18,7 @@ import {
   PALETTE_COOKIE_MAX_AGE,
   THEME_PARAM,
   isReviewUrl,
+  offerCookieValue,
   resolveOffer,
   resolvePalette,
 } from "./assign";
@@ -102,7 +103,7 @@ export async function handle(
     if (human) later("visit", count(palette, readUtm(searchParams).source));
   }
   if (shown.assigned) {
-    response.cookies.set(OFFER_COOKIE, shown.offer, cookie);
+    response.cookies.set(OFFER_COOKIE, offerCookieValue(shown.offer), cookie);
     if (human) later("offer", countOfferVisit(shown.offer));
   }
   return response;

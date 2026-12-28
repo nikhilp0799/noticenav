@@ -21,9 +21,11 @@ export const SURVEY_HREF = "#hero-survey";
 
 export const HERO = {
   badge: "In development",
-  headline: ["Understand any letter.", "Catch mistakes before you send a form."],
+  /** Benefit renewals lead (founder feedback, 2026-12-26); any confusing letter is the
+   * broader promise. */
+  headline: ["Don't lose your benefits over a letter.", "Understand any confusing letter."],
   subhead:
-    "noticewise reads a confusing letter with you, tells you in plain words what it means and what to do next, and helps you get the form right. Your letters never go to an outside AI company.",
+    "Medicaid and SNAP renewal notices come with short deadlines and easy-to-miss rules. noticewise reads the letter with you, tells you in plain words what to send and by when, and helps you get the form right. Your letters never go to an outside AI company.",
   cta: "Join early access",
   secondary: "See it read a letter",
   /** Next to the main call to action; the privacy section says what each one means. */
@@ -35,14 +37,15 @@ export const HERO = {
   status:
     "noticewise is still being built, so the app isn't available yet. Tell us what would help, and we'll build that first.",
   pollQuestion: "Which of these stressed you this year?",
-  pollHint: "Tick any, then Next. About 45 seconds, and your answers are anonymous.",
+  pollHint: "Tick any, then Next. About a minute, and your answers are anonymous.",
 };
 
 export const XRAY = {
   eyebrow: "Letter X-ray",
-  title: "See what a letter is really asking",
-  lead: "This is the kind of letter noticewise is being built to read. Turn on the X-ray to see what it would point out.",
-  sample: "Sample letter, made up for this page. The State of Westmark doesn't exist.",
+  title: "See what a renewal letter is really asking",
+  lead: "People can lose Medicaid or SNAP over a renewal letter, even when they still qualify. Renewal notices are the first letters noticewise is being built to read. Turn on the X-ray to see what it would point out.",
+  sample:
+    "Sample renewal letter for a made-up state health program, like Medicaid. The State of Westmark doesn't exist.",
   demo: "The notes are written by hand to show the idea. They aren't output from the app.",
   on: "Show what matters",
   off: "Hide the notes",
@@ -54,6 +57,14 @@ export const XRAY = {
     title: "Reminders come with early access",
     body: "noticewise is still being built, so it can't send reminders yet. Leave your email and we'll write when you can try it.",
   },
+};
+
+/** The one-tap question after the Letter X-ray. */
+export const NEXT = {
+  title: "What would you need next?",
+  hint: "Tap one. We only count the answers, with nothing that identifies you.",
+  thanks: "Thanks, that helps us decide what to build first.",
+  chosen: (answer: string) => `You chose: ${answer}.`,
 };
 
 /** The small early-access form that opens from "Remind me" and from a planned price. */
@@ -143,11 +154,13 @@ export const PRICING = {
   offers: {
     case_pass: {
       name: "Case pass",
-      what: "This letter + its follow-up letters for 7 days",
+      what: "One case, including follow-up letters for 30 days",
       price: "about $5",
     },
     pack_3: { name: "3-letter pack", what: "Never expires", price: "about $9" },
   },
+  /** Next to each option (price test version 2). */
+  pages: "All pages of one letter count as one.",
   choose: (name: string) => `Choose ${name}`,
   /** What a click on a price option opens: the truth, then early access. */
   notLive: {
@@ -160,16 +173,24 @@ export const PRICING = {
 export const SURVEY = {
   eyebrow: "Survey",
   title: "Help us build the right thing",
-  lead: "Six quick questions, mostly taps. About 45 seconds. Your answers are anonymous.",
-  q1: { legend: "1. Which documents stressed you this year?", hint: "Tick any." },
-  q2: { legend: "2. What happened?", hint: "Tick any." },
+  lead: "Up to eight quick questions, mostly taps, and only two need an answer. About a minute. Your answers are anonymous.",
+  // Numbered where they are shown: two questions appear only once a document is ticked.
+  q1: { legend: "Which documents stressed you this year?", hint: "Tick any." },
+  q2: { legend: "What happened?", hint: "Tick any." },
   q3: {
-    legend:
-      "3. Would you use an app like this if your letters never went to an outside AI company?",
+    legend: "Would you use an app like this if your letters never went to an outside AI company?",
   },
-  q4: { legend: "4. What feels fair to pay?" },
+  q4: { legend: "What feels fair to pay?" },
+  urgent: {
+    legend: "What would you pay to get one urgent letter handled?",
+    hint: "Optional. Tap one.",
+  },
+  forWhom: {
+    legend: "Who was the letter for?",
+    hint: "Optional. Think of the one that stressed you most.",
+  },
   q5: {
-    label: "5. The worst one, in one sentence (optional)",
+    label: "The worst one, in one sentence (optional)",
     hint: "Please leave out names, case numbers and account numbers.",
   },
   q6: {
@@ -184,19 +205,21 @@ export const SURVEY = {
   alreadyAnswered: "Thanks, you've already answered.",
 };
 
-/** The bottom survey's questions without their numbers: the hero card shows "2 of 6". */
-const unnumbered = (text: string) => text.replace(/^\d+\.\s*/, "");
-
 /** The survey card in the hero: the same questions, one per step. */
 export const HERO_SURVEY = {
   /** For screen readers; the bottom section keeps the survey's own title. */
   title: "Quick survey, one question at a time",
   progress: (step: number, total: number) => `${step} of ${total}`,
   announce: (step: number, total: number) => `Question ${step} of ${total}`,
-  happened: { legend: unnumbered(SURVEY.q2.legend), hint: SURVEY.q2.hint },
-  use: { legend: unnumbered(SURVEY.q3.legend), hint: "Tap one." },
-  pay: { legend: unnumbered(SURVEY.q4.legend), hint: "Tap one." },
-  worst: { label: unnumbered(SURVEY.q5.label), hint: SURVEY.q5.hint },
+  happened: { legend: SURVEY.q2.legend, hint: SURVEY.q2.hint },
+  use: { legend: SURVEY.q3.legend, hint: "Tap one." },
+  pay: { legend: SURVEY.q4.legend, hint: "Tap one." },
+  urgent: { legend: SURVEY.urgent.legend, hint: "Optional. Tap one, or skip." },
+  forWhom: {
+    legend: SURVEY.forWhom.legend,
+    hint: "Optional. Think of the one that stressed you most. Tap one, or skip.",
+  },
+  worst: { label: SURVEY.q5.label, hint: SURVEY.q5.hint },
   email: {
     label: SURVEY.q6.label,
     hint: SURVEY.q6.hint,
@@ -268,7 +291,7 @@ export const FOOTER = {
     ],
     [
       "Button counts",
-      "When you press “Remind me” or choose a planned price, we add one to that button's count for the day. Nothing else is recorded with it.",
+      "When you press “Remind me”, choose a planned price or answer “What would you need next?”, we add one to that button's or answer's count for the day. Nothing else is recorded with it.",
     ],
     [
       "Talk to us",

@@ -27,6 +27,8 @@ const results: Results = {
     q2: { spent_hours: 2 },
     q3: { yes: 3, no: 1 },
     q4: { about_3: 4 },
+    urgentPrice: { about_2: 1, about_5: 3 },
+    forWhom: {},
   },
   placements: { hero: 3, "": 1 },
   palettes: [
@@ -41,12 +43,26 @@ const results: Results = {
   earlyAccess: 3,
   worst: [{ createdAt: new Date("2027-01-02T10:00:00Z"), text: "The [removed] letter" }],
   visits: 78,
-  offers: [
-    { key: "case_pass", visits: 40, clicks: 6 },
-    { key: "pack_3", visits: 0, clicks: 0 },
+  offerTests: [
+    {
+      version: 2,
+      offers: [
+        { key: "case_pass", visits: 40, clicks: 6 },
+        { key: "pack_3", visits: 0, clicks: 0 },
+      ],
+    },
+    {
+      version: 1,
+      offers: [
+        { key: "case_pass", visits: 12, clicks: 1 },
+        { key: "pack_3", visits: 10, clicks: 2 },
+      ],
+    },
   ],
   reminderClicks: 9,
   reviewClicksExcluded: 4,
+  nextSteps: { check_reply: 3, done: 1 },
+  reviewNextExcluded: 2,
 };
 
 const contacts: ContactMessage[] = [
@@ -121,16 +137,35 @@ describe("results view", () => {
     expect(summary.textContent).toContain("Tax forms3 (75 %)");
     expect(screen.getByText(/2 response\(s\) sent while reviewing/)).toBeTruthy();
 
-    const offers = within(summary).getByRole("table", { name: "Planned price and Remind me" });
-    const offerRows = within(offers)
-      .getAllByRole("row")
-      .slice(1)
-      .map((r) => [...r.children].map((c) => c.textContent));
+    const cells = (table: HTMLElement) =>
+      within(table)
+        .getAllByRole("row")
+        .slice(1)
+        .map((r) => [...r.children].map((c) => c.textContent));
+    // One table per version, the current first: never added together.
+    const current = within(summary).getByRole("table", {
+      name: "Planned price, version 2 (current)",
+    });
+    const offerRows = cells(current);
     expect(offerRows[0]?.slice(0, 4)).toEqual(["Case pass, about $5", "40", "6", "15.0 %"]);
     expect(offerRows[0]?.[4]).toMatch(/^\d+\.\d % to \d+\.\d %$/);
     expect(offerRows[1]).toEqual(["3-letter pack, about $9", "0", "0", "–", "–"]);
-    expect(offerRows[2]?.slice(0, 4)).toEqual(["Remind me (X-ray, everyone)", "78", "9", "11.5 %"]);
+    expect(summary.textContent).toContain("including follow-up letters for 30 days");
+    const ended = within(summary).getByRole("table", { name: "Planned price, version 1 (ended)" });
+    expect(cells(ended)[1]?.slice(0, 4)).toEqual(["3-letter pack, about $9", "10", "2", "20.0 %"]);
+    expect(summary.textContent).toContain("for 7 days");
     expect(summary.textContent).toContain("4 click(s) made while reviewing left out.");
+
+    const xray = within(summary).getByRole("table", { name: "Letter X-ray" });
+    expect(cells(xray)[0]?.slice(0, 4)).toEqual(["Remind me (everyone)", "78", "9", "11.5 %"]);
+    expect(summary.textContent).toContain("What would you need next? (4 answers)");
+    expect(summary.textContent).toContain("Check my reply3 (75 %)");
+    expect(summary.textContent).toContain("Read the next letter about this0");
+    expect(summary.textContent).toContain("2 answer(s) given while reviewing left out.");
+    // Optional questions: shares of those who answered.
+    expect(summary.textContent).toContain("About $53 (75 %)");
+    expect(summary.textContent).toContain("4 answered.");
+    expect(summary.textContent).toContain("0 answered.");
     expect(screen.getByRole("link", { name: "Include them" }).getAttribute("href")).toBe(
       "/admin/results?overrides=1",
     );

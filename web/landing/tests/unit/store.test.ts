@@ -60,6 +60,7 @@ describe("the schema", () => {
       "001_init.sql",
       "002_survey_placement.sql",
       "003_offer_test.sql",
+      "004_renewals_and_price_v2.sql",
     ]);
   });
 });
@@ -76,8 +77,10 @@ describe("saving", () => {
       worst: "Landlord letter, call me on [removed]",
       utm_source: "reddit",
       utm_medium: null,
-      schema_version: 2,
+      schema_version: 3,
       placement: "hero",
+      for_whom: null,
+      urgent_price: null,
     });
     expect(JSON.stringify(row)).not.toContain("Example.com");
     const early = await store.sql("SELECT * FROM early_access");
@@ -112,32 +115,91 @@ describe("saving", () => {
 });
 
 describe("the planned-price test, clicks and early access on its own", () => {
-  it("counts offer assignments and clicks per day, and keeps reviews apart", async () => {
+  it("counts offer assignments and clicks per day and version, and keeps reviews apart", async () => {
     await store.countVisit("harbor_sage", null);
     await store.countVisit("slate_teal", "reddit");
     await store.countOfferVisit("case_pass");
     await store.countOfferVisit("case_pass");
     await store.countOfferVisit("pack_3");
-    await store.countClick("offer_case_pass", false);
-    await store.countClick("reminder", false);
+    await store.countClick("offer_case_pass", false, 2);
+    await store.countClick("offer_pack_3", true, 2);
+    await store.countClick("reminder", false, 2); // Remind me has no version
     await store.countClick("reminder", false);
     await store.countClick("reminder", true);
-    expect(await store.sql("SELECT offer, count FROM offer_visits ORDER BY offer")).toEqual([
-      { offer: "case_pass", count: 2 },
-      { offer: "pack_3", count: 1 },
+    expect(
+      await store.sql("SELECT version, offer, count FROM offer_test_visits ORDER BY offer"),
+    ).toEqual([
+      { version: 2, offer: "case_pass", count: 2 },
+      { version: 2, offer: "pack_3", count: 1 },
     ]);
+    expect(await store.sql("SELECT * FROM offer_visits")).toEqual([]);
     const r = await store.results();
     expect(r.visits).toBe(2);
-    expect(r.offers).toEqual([
-      { key: "case_pass", visits: 2, clicks: 1 },
-      { key: "pack_3", visits: 1, clicks: 0 },
+    // No version 1 counts: only the current version is shown.
+    expect(r.offerTests).toEqual([
+      {
+        version: 2,
+        offers: [
+          { key: "case_pass", visits: 2, clicks: 1 },
+          { key: "pack_3", visits: 1, clicks: 0 },
+        ],
+      },
     ]);
     expect(r.reminderClicks).toBe(2);
-    expect(r.reviewClicksExcluded).toBe(1);
+    expect(r.reviewClicksExcluded).toBe(2);
     const all = await store.results(true);
     expect(all.reminderClicks).toBe(3);
+    expect(all.offerTests[0]?.offers[1]).toEqual({ key: "pack_3", visits: 1, clicks: 1 });
     expect(all.reviewClicksExcluded).toBe(0);
-    expect(await store.recent("click")).toBe(4);
+    expect(await store.recent("click")).toBe(5);
+  });
+
+  it("never pools version 1 (the 7-day case pass) with version 2", async () => {
+    // Version 1 rows, as the deploy before this one writes them (migration 003's tables).
+    await store.sql(
+      "INSERT INTO offer_visits (day, offer, count) VALUES (current_date, 'case_pass', 40), (current_date, 'pack_3', 38)",
+    );
+    await store.countClick("offer_case_pass", false); // a version 1 page, still open
+    await store.countClick("offer_case_pass", false, 1);
+    await store.countOfferVisit("pack_3");
+    await store.countClick("offer_pack_3", false, 2);
+    const r = await store.results();
+    expect(r.offerTests).toEqual([
+      {
+        version: 2,
+        offers: [
+          { key: "case_pass", visits: 0, clicks: 0 },
+          { key: "pack_3", visits: 1, clicks: 1 },
+        ],
+      },
+      {
+        version: 1,
+        offers: [
+          { key: "case_pass", visits: 40, clicks: 2 },
+          { key: "pack_3", visits: 38, clicks: 0 },
+        ],
+      },
+    ]);
+    await expect(
+      store.sql(
+        "INSERT INTO offer_test_visits (day, version, offer, count) VALUES (current_date, 1, 'pack_3', 1)",
+      ),
+    ).rejects.toThrow(/check/i);
+  });
+
+  it("counts next-step answers per day, and keeps reviews apart", async () => {
+    await store.countNextStep("check_reply", false);
+    await store.countNextStep("check_reply", false);
+    await store.countNextStep("done", false);
+    await store.countNextStep("reminder", true);
+    const r = await store.results();
+    expect(r.nextSteps).toEqual({ check_reply: 2, done: 1 });
+    expect(r.reviewNextExcluded).toBe(1);
+    const all = await store.results(true);
+    expect(all.nextSteps).toEqual({ check_reply: 2, done: 1, reminder: 1 });
+    expect(all.reviewNextExcluded).toBe(0);
+    expect(await store.recent("next")).toBe(4);
+    await expect(store.countNextStep("buy" as never, false)).rejects.toThrow(/check/i);
   });
 
   it("refuses an unknown button or price", async () => {
@@ -160,17 +222,29 @@ describe("the planned-price test, clicks and early access on its own", () => {
     expect(cols.map((c) => c.column_name).sort()).toEqual(["created_on", "email", "id"]);
   });
 
-  it("stores the survey as version 2, with the per-case price", async () => {
-    await store.saveSurvey(survey({ q4: "per_case" }));
-    expect(await store.sql("SELECT schema_version, q4 FROM survey_responses")).toEqual([
-      { schema_version: 2, q4: "per_case" },
+  it("stores the survey as version 3, with the per-case price and the optional answers", async () => {
+    await store.saveSurvey(survey({ q4: "per_case", urgentPrice: "about_10", forWhom: "family" }));
+    await store.saveSurvey(survey({ urgentPrice: "about_10" }));
+    await store.saveSurvey(survey({ themeOverride: true, forWhom: "me" }));
+    expect(
+      await store.sql(
+        "SELECT schema_version, q4, urgent_price, for_whom FROM survey_responses ORDER BY created_at",
+      ),
+    ).toEqual([
+      { schema_version: 3, q4: "per_case", urgent_price: "about_10", for_whom: "family" },
+      { schema_version: 3, q4: "about_5", urgent_price: "about_10", for_whom: null },
+      { schema_version: 3, q4: "about_5", urgent_price: null, for_whom: "me" },
     ]);
-    expect((await store.results()).questions.q4).toEqual({ per_case: 1 });
+    const { questions } = await store.results();
+    expect(questions.q4).toEqual({ per_case: 1, about_5: 1 });
+    // The unanswered are left out, and so are reviews.
+    expect(questions.urgentPrice).toEqual({ about_10: 2 });
+    expect(questions.forWhom).toEqual({ family: 1 });
   });
 });
 
-describe("the placement column", () => {
-  it("is new and nullable: rows from before it keep every field they had", async () => {
+describe("the placement, for_whom and urgent_price columns", () => {
+  it("are new and nullable: rows from before them keep every field they had", async () => {
     const cols = await store.sql(
       `SELECT column_name, is_nullable FROM information_schema.columns
        WHERE table_name = 'survey_responses' ORDER BY ordinal_position`,
@@ -190,8 +264,10 @@ describe("the placement column", () => {
       "utm_medium",
       "utm_campaign",
       "placement",
+      "for_whom",
+      "urgent_price",
     ]);
-    expect(cols.at(-1)?.is_nullable).toBe("YES");
+    expect(cols.slice(-3).map((c) => c.is_nullable)).toEqual(["YES", "YES", "YES"]);
     await expect(
       store.sql(
         "INSERT INTO survey_responses (schema_version, palette, q3, q4, placement) VALUES (1, 'harbor_sage', 'yes', 'about_3', 'footer')",
