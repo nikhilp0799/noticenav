@@ -14,6 +14,7 @@ import {
 } from "@/content/sample-letter";
 import { EarlyAccessBox } from "./EarlyAccessBox";
 import { Icon } from "./Icon";
+import { NextStep } from "./NextStep";
 import { scrollBehaviour } from "./motion";
 import { Section } from "./ui";
 
@@ -296,6 +297,8 @@ export function LetterXray() {
           )}
         </div>
       </div>
+
+      <NextStep />
     </Section>
   );
 

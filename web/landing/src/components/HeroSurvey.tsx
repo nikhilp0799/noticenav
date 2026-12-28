@@ -3,29 +3,52 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { HERO, HERO_SURVEY, SURVEY } from "@/content/copy";
-import { DOCUMENTS, FAIR_PRICE, HAPPENED, WORST_MAX, WOULD_USE } from "@/content/questions";
+import {
+  DOCUMENTS,
+  FAIR_PRICE,
+  FOR_WHOM,
+  HAPPENED,
+  URGENT_PRICE,
+  WORST_MAX,
+  WOULD_USE,
+} from "@/content/questions";
 import { Chip } from "./Chip";
 import { Honeypot, Status, inputClass, type SendState } from "./form-parts";
 import { useBridge, type Answers } from "./SurveyBridge";
 import { buttonClass, linkClass } from "./ui";
 
-export const STEPS = ["docs", "happened", "use", "pay", "worst", "email"] as const;
+export const STEPS = [
+  "docs",
+  "happened",
+  "use",
+  "pay",
+  "urgent",
+  "whom",
+  "worst",
+  "email",
+] as const;
 export type Step = (typeof STEPS)[number];
 const FIELD = {
   docs: "q1",
   happened: "q2",
   use: "q3",
   pay: "q4",
+  urgent: "urgentPrice",
+  whom: "forWhom",
   worst: "worst",
   email: "email",
 } as const satisfies Record<Step, keyof Answers>;
+/** The steps that can be skipped: a skip clears the answer. */
+const OPTIONAL: ReadonlySet<Step> = new Set(["urgent", "whom", "worst", "email"]);
+type ChoiceStep = "use" | "pay" | "urgent" | "whom";
+type ChoiceField = (typeof FIELD)[ChoiceStep];
 
 /** A tap on a one-choice question moves on after this long, so the tick is seen first. */
 export const ADVANCE_MS = 200;
 
-/** The steps shown: the "worst one" question only once a document is ticked. */
+/** The steps shown: "Who was it for?" and the "worst one" only once a document is ticked. */
 export function stepsFor(documents: number): Step[] {
-  return STEPS.filter((s) => s !== "worst" || documents > 0);
+  return STEPS.filter((s) => (s !== "worst" && s !== "whom") || documents > 0);
 }
 
 /**
@@ -135,7 +158,7 @@ export function HeroSurvey() {
       void submit({ email: "" });
       return;
     }
-    update({ worst: "" });
+    update({ [FIELD[step]]: "" });
     go(steps[index + 1]);
   }
 
@@ -165,7 +188,42 @@ export function HeroSurvey() {
     };
   };
   const errorFor = (field: string) => (errors[field] ? `hero-${field}-error` : undefined);
-  const optional = step === "worst" || step === "email";
+  const optional = OPTIONAL.has(step);
+
+  /** A one-choice question: one tap answers it and moves on. */
+  function choice<F extends ChoiceField>(
+    key: ChoiceStep & keyof typeof FIELD,
+    field: F,
+    options: { values: readonly string[]; label: Record<string, string> },
+    text: { legend: string; hint: string },
+  ) {
+    return (
+      <fieldset {...panel(key)} aria-describedby={errorFor(field)}>
+        <legend id={`hero-${key}-question`} tabIndex={-1} className={questionClass}>
+          {text.legend}
+        </legend>
+        <p className="mt-2 text-muted">{text.hint}</p>
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {options.values.map((v) => (
+            <Chip
+              key={v}
+              type="radio"
+              name={`hero-${field}`}
+              value={v}
+              label={options.label[v] as string}
+              checked={answers[field] === v}
+              invalid={Boolean(errors[field])}
+              onChange={() => update({ [field]: v })}
+              onClick={choose}
+              {...keys}
+              size="wide"
+            />
+          ))}
+        </div>
+        <StepError id={`hero-${field}-error`} message={errors[field]} />
+      </fieldset>
+    );
+  }
   const sending = state.status === "sending";
 
   return (
@@ -257,55 +315,10 @@ export function HeroSurvey() {
               <StepError id="hero-q2-error" message={errors.q2} />
             </fieldset>
 
-            <fieldset {...panel("use")} aria-describedby={errorFor("q3")}>
-              <legend id="hero-use-question" tabIndex={-1} className={questionClass}>
-                {HERO_SURVEY.use.legend}
-              </legend>
-              <p className="mt-2 text-muted">{HERO_SURVEY.use.hint}</p>
-              <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                {WOULD_USE.values.map((v) => (
-                  <Chip
-                    key={v}
-                    type="radio"
-                    name="hero-q3"
-                    value={v}
-                    label={WOULD_USE.label[v]}
-                    checked={answers.q3 === v}
-                    invalid={Boolean(errors.q3)}
-                    onChange={() => update({ q3: v })}
-                    onClick={choose}
-                    {...keys}
-                    size="wide"
-                  />
-                ))}
-              </div>
-              <StepError id="hero-q3-error" message={errors.q3} />
-            </fieldset>
-
-            <fieldset {...panel("pay")} aria-describedby={errorFor("q4")}>
-              <legend id="hero-pay-question" tabIndex={-1} className={questionClass}>
-                {HERO_SURVEY.pay.legend}
-              </legend>
-              <p className="mt-2 text-muted">{HERO_SURVEY.pay.hint}</p>
-              <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                {FAIR_PRICE.values.map((v) => (
-                  <Chip
-                    key={v}
-                    type="radio"
-                    name="hero-q4"
-                    value={v}
-                    label={FAIR_PRICE.label[v]}
-                    checked={answers.q4 === v}
-                    invalid={Boolean(errors.q4)}
-                    onChange={() => update({ q4: v })}
-                    onClick={choose}
-                    {...keys}
-                    size="wide"
-                  />
-                ))}
-              </div>
-              <StepError id="hero-q4-error" message={errors.q4} />
-            </fieldset>
+            {choice("use", "q3", WOULD_USE, HERO_SURVEY.use)}
+            {choice("pay", "q4", FAIR_PRICE, HERO_SURVEY.pay)}
+            {choice("urgent", "urgentPrice", URGENT_PRICE, HERO_SURVEY.urgent)}
+            {choice("whom", "forWhom", FOR_WHOM, HERO_SURVEY.forWhom)}
 
             <div {...panel("worst")}>
               <label

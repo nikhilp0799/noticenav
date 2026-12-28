@@ -32,7 +32,7 @@ function reply(status: number, body: Reply): Response {
 type Spam = { website: string; elapsedMs: number };
 
 export type IntakeOptions<S extends z.ZodType<Spam>> = {
-  kind: Exclude<CapKind, "click">;
+  kind: Exclude<CapKind, "click" | "next">;
   schema: S;
   limiter: RateLimiter;
   /** The most rows `store.recent(kind)` may already count: per hour, or per day for

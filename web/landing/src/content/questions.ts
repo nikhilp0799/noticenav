@@ -45,6 +45,29 @@ export const FAIR_PRICE = options([
   ["per_case", "One price per case (all letters about the same issue), about $5"],
 ]);
 
+/** Survey: two optional one-tap questions (survey version 3, 2026-12-26). */
+export const FOR_WHOM = options([
+  ["me", "Me"],
+  ["family", "A parent or family member"],
+  ["work", "Someone I help at work"],
+]);
+
+export const URGENT_PRICE = options([
+  ["nothing", "Nothing"],
+  ["about_2", "About $2"],
+  ["about_5", "About $5"],
+  ["about_10", "About $10"],
+  ["more", "More"],
+]);
+
+/** The one-tap question after the Letter X-ray (2026-12-26). */
+export const NEXT_STEPS = options([
+  ["check_reply", "Check my reply"],
+  ["next_letter", "Read the next letter about this"],
+  ["reminder", "Set a deadline reminder"],
+  ["done", "Nothing, I'm done"],
+]);
+
 /**
  * The planned-price test (a fake door): each visitor is shown one of these at random in the
  * pricing section. Nothing can be bought; a click is counted and explained.
@@ -53,6 +76,24 @@ export const OFFERS = options([
   ["case_pass", "Case pass, about $5"],
   ["pack_3", "3-letter pack, about $9"],
 ]);
+
+/**
+ * The price test's version. A change to what an option offers starts a new version: its
+ * visitors are assigned again and counted apart, so the versions are never pooled.
+ */
+export const OFFER_TEST = {
+  version: 2,
+  versions: {
+    1: {
+      from: "2026-12-25",
+      what: "Case pass: this letter and its follow-up letters for 7 days. 3-letter pack: never expires.",
+    },
+    2: {
+      from: "2026-12-26",
+      what: "Case pass: one case, including follow-up letters for 30 days. 3-letter pack: never expires. Each says all pages of one letter count as one.",
+    },
+  } as Record<number, { from: string; what: string }>,
+} as const;
 
 /** The buttons whose clicks are counted: "Remind me" in the X-ray, and each price option. */
 export const CLICK_TARGETS = options([
@@ -83,6 +124,9 @@ export type FairPriceValue = (typeof FAIR_PRICE.values)[number];
 export type Placement = (typeof PLACEMENTS.values)[number];
 export type Offer = (typeof OFFERS.values)[number];
 export type ClickTarget = (typeof CLICK_TARGETS.values)[number];
+export type ForWhom = (typeof FOR_WHOM.values)[number];
+export type UrgentPrice = (typeof URGENT_PRICE.values)[number];
+export type NextStep = (typeof NEXT_STEPS.values)[number];
 
 export function isOffer(value: unknown): value is Offer {
   return (OFFERS.values as readonly unknown[]).includes(value);
@@ -90,6 +134,12 @@ export function isOffer(value: unknown): value is Offer {
 
 /** The click target for choosing a price option. */
 export const offerTarget = (offer: Offer): ClickTarget => `offer_${offer}`;
+
+/** The price a click target names, if it names one. */
+export function targetOffer(target: ClickTarget): Offer | null {
+  const offer = target.replace(/^offer_/, "");
+  return target !== offer && isOffer(offer) ? offer : null;
+}
 export type ContactKind = (typeof CONTACT_KINDS.values)[number];
 
 export const WORST_MAX = 280;

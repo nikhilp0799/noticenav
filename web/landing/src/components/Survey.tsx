@@ -3,7 +3,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { SURVEY } from "@/content/copy";
-import { DOCUMENTS, FAIR_PRICE, HAPPENED, WORST_MAX, WOULD_USE } from "@/content/questions";
+import {
+  DOCUMENTS,
+  FAIR_PRICE,
+  FOR_WHOM,
+  HAPPENED,
+  URGENT_PRICE,
+  WORST_MAX,
+  WOULD_USE,
+} from "@/content/questions";
 import { Chip } from "./Chip";
 import { Honeypot, Status, inputClass, type SendState } from "./form-parts";
 import { useBridge } from "./SurveyBridge";
@@ -11,13 +19,16 @@ import { Section, buttonClass } from "./ui";
 
 export { toggleHappened } from "./SurveyBridge";
 
-const ORDER = ["q1", "q2", "q3", "q4", "worst", "email"] as const;
+const ORDER = ["q1", "q2", "q3", "q4", "urgentPrice", "forWhom", "worst", "email"] as const;
 
 /** The survey section near the bottom, for people who scroll down. It shares its answers
  * with the hero card, and once either is sent it says so instead of asking again. */
 export function Survey() {
   const { answers, update, toggleDoc, toggleHappened, sent, send } = useBridge();
-  const { q1, q2, q3, q4, worst, email } = answers;
+  const { q1, q2, q3, q4, urgentPrice, forWhom, worst, email } = answers;
+  // Numbered as shown: "Who was it for?" and the worst one appear once a document is ticked.
+  const shown = ORDER.filter((k) => (k !== "forWhom" && k !== "worst") || q1.length > 0);
+  const n = (key: (typeof ORDER)[number]) => `${shown.indexOf(key) + 1}. `;
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<SendState>({ status: "idle" });
@@ -75,7 +86,10 @@ export function Survey() {
           className="relative grid max-w-3xl gap-8 rounded-3xl bg-surface p-5 shadow-soft sm:p-8"
         >
           <fieldset aria-describedby={errId("q1")}>
-            <legend className="text-lg font-bold">{SURVEY.q1.legend}</legend>
+            <legend className="text-lg font-bold">
+              {n("q1")}
+              {SURVEY.q1.legend}
+            </legend>
             <p className="mt-1 text-muted">{SURVEY.q1.hint}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {DOCUMENTS.values.map((doc) => (
@@ -95,7 +109,10 @@ export function Survey() {
           </fieldset>
 
           <fieldset aria-describedby={errId("q2")}>
-            <legend className="text-lg font-bold">{SURVEY.q2.legend}</legend>
+            <legend className="text-lg font-bold">
+              {n("q2")}
+              {SURVEY.q2.legend}
+            </legend>
             <p className="mt-1 text-muted">{SURVEY.q2.hint}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {HAPPENED.values.map((v) => (
@@ -115,6 +132,7 @@ export function Survey() {
 
           <fieldset aria-describedby={errId("q3")}>
             <legend className="text-lg font-bold">
+              {n("q3")}
               {SURVEY.q3.legend} <span className="font-normal text-muted">({SURVEY.required})</span>
             </legend>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -137,6 +155,7 @@ export function Survey() {
 
           <fieldset id="q4" aria-describedby={errId("q4")}>
             <legend className="text-lg font-bold">
+              {n("q4")}
               {SURVEY.q4.legend} <span className="font-normal text-muted">({SURVEY.required})</span>
             </legend>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -157,9 +176,30 @@ export function Survey() {
             <FieldError id="q4-error" message={err("q4")} />
           </fieldset>
 
+          <OptionalChoice
+            name="urgentPrice"
+            legend={`${n("urgentPrice")}${SURVEY.urgent.legend}`}
+            hint={SURVEY.urgent.hint}
+            options={URGENT_PRICE}
+            value={urgentPrice}
+            onChange={(v) => update({ urgentPrice: v })}
+          />
+
+          {q1.length > 0 ? (
+            <OptionalChoice
+              name="forWhom"
+              legend={`${n("forWhom")}${SURVEY.forWhom.legend}`}
+              hint={SURVEY.forWhom.hint}
+              options={FOR_WHOM}
+              value={forWhom}
+              onChange={(v) => update({ forWhom: v })}
+            />
+          ) : null}
+
           {q1.length > 0 ? (
             <div>
               <label htmlFor="worst" className="text-lg font-bold">
+                {n("worst")}
                 {SURVEY.q5.label}
               </label>
               <p id="worst-hint" className="mt-1 text-muted">
@@ -185,7 +225,8 @@ export function Survey() {
 
           <div>
             <label htmlFor="email" className="text-lg font-bold">
-              {q1.length > 0 ? 6 : 5}. {SURVEY.q6.label}
+              {n("email")}
+              {SURVEY.q6.label}
             </label>
             <p id="email-hint" className="mt-1 text-muted">
               {SURVEY.q6.hint}
@@ -216,6 +257,45 @@ export function Survey() {
         </form>
       )}
     </Section>
+  );
+}
+
+/** An optional one-choice question: left blank, it is stored as not answered. */
+function OptionalChoice({
+  name,
+  legend,
+  hint,
+  options,
+  value,
+  onChange,
+}: {
+  name: string;
+  legend: string;
+  hint: string;
+  options: { values: readonly string[]; label: Record<string, string> };
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset aria-describedby={`${name}-hint`}>
+      <legend className="text-lg font-bold">{legend}</legend>
+      <p id={`${name}-hint`} className="mt-1 text-muted">
+        {hint}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {options.values.map((v) => (
+          <Chip
+            key={v}
+            type="radio"
+            name={name}
+            value={v}
+            label={options.label[v] as string}
+            checked={value === v}
+            onChange={() => onChange(v)}
+          />
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

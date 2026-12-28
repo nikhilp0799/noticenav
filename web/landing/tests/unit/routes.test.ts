@@ -7,11 +7,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as postClick } from "@/app/api/click/route";
 import { POST as postContact } from "@/app/api/contact/route";
 import { POST as postEarlyAccess } from "@/app/api/early-access/route";
-import { counted } from "@/lib/clicks";
+import { POST as postNextStep } from "@/app/api/next-step/route";
+import { answered, counted } from "@/lib/clicks";
 import { GET as purge } from "@/app/api/cron/purge/route";
 import { POST as postSurvey } from "@/app/api/survey/route";
 import { MAX_BODY_CHARS, MESSAGES, intake } from "@/lib/intake";
-import { CLICK_DAILY_CAP, EARLY_ACCESS_DAILY_CAP, SURVEY_HOURLY_CAP } from "@/lib/limits";
+import {
+  CLICK_DAILY_CAP,
+  EARLY_ACCESS_DAILY_CAP,
+  NEXT_STEP_DAILY_CAP,
+  SURVEY_HOURLY_CAP,
+} from "@/lib/limits";
 import { RateLimiter } from "@/lib/rate-limit";
 import { setStore, type PgStore } from "@/lib/store";
 import { surveySchema } from "@/lib/forms";
@@ -214,6 +220,21 @@ describe("POST /api/click", () => {
     ]);
   });
 
+  it("counts a price click under the version its page showed", async () => {
+    await postClick(post("/api/click", { target: "offer_case_pass", review: false, version: 2 }));
+    await postClick(post("/api/click", { target: "offer_case_pass", review: false }));
+    expect(await store.sql("SELECT version, offer, review, count FROM offer_test_clicks")).toEqual([
+      { version: 2, offer: "case_pass", review: false, count: 1 },
+    ]);
+    expect(await store.sql("SELECT target, count FROM clicks")).toEqual([
+      { target: "offer_case_pass", count: 1 }, // a page from version 1
+    ]);
+    const future = await postClick(
+      post("/api/click", { target: "offer_pack_3", review: false, version: 3 }),
+    );
+    expect(future.status).toBe(400);
+  });
+
   it("refuses unknown buttons and bad bodies without counting", async () => {
     for (const body of [
       { target: "buy_now", review: false },
@@ -247,6 +268,46 @@ describe("POST /api/click", () => {
   });
 });
 
+describe("POST /api/next-step", () => {
+  it("adds one to today's count for the answer, and nothing else", async () => {
+    const res = await postNextStep(
+      post("/api/next-step", { answer: "check_reply", review: false }),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, counted: true });
+    await postNextStep(post("/api/next-step", { answer: "done", review: true }));
+    expect(await store.sql("SELECT answer, review, count FROM next_steps ORDER BY answer")).toEqual(
+      [
+        { answer: "check_reply", review: false, count: 1 },
+        { answer: "done", review: true, count: 1 },
+      ],
+    );
+  });
+
+  it("refuses unknown answers, is rate limited and capped, and fails quietly", async () => {
+    for (const body of [
+      { answer: "buy", review: false },
+      { answer: "done" },
+      "{",
+      "x".repeat(201),
+    ]) {
+      expect((await postNextStep(post("/api/next-step", body))).status).toBeGreaterThanOrEqual(400);
+    }
+    expect(await store.sql("SELECT * FROM next_steps")).toEqual([]);
+    const limiter = new RateLimiter(1, 60_000);
+    const one = () => post("/api/next-step", { answer: "reminder", review: false }, IP);
+    expect((await answered(one(), limiter)).status).toBe(200);
+    expect((await answered(one(), limiter)).status).toBe(429);
+    await store.sql("UPDATE next_steps SET count = $1", [NEXT_STEP_DAILY_CAP]);
+    expect((await answered(one(), new RateLimiter(5, 1000))).status).toBe(503);
+    expect((await answered(one(), new RateLimiter(5, 1000), async () => null)).status).toBe(503);
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(store, "recent").mockRejectedValue(new Error("db down"));
+    expect((await answered(one(), new RateLimiter(5, 1000))).status).toBe(500);
+    expect(log).toHaveBeenCalledWith("noticewise next step: count failed:", "db down");
+  });
+});
+
 describe("the no-IP rule", () => {
   it("stores no address, user agent or header from any form or click", async () => {
     await postSurvey(post("/api/survey", survey, IP));
@@ -255,7 +316,11 @@ describe("the no-IP rule", () => {
       post("/api/early-access", { email: "ea@example.org", website: "", elapsedMs: 9000 }, IP),
     );
     await postClick(post("/api/click", { target: "reminder", review: false }, IP));
+    await postClick(post("/api/click", { target: "offer_pack_3", review: false, version: 2 }, IP));
+    await postNextStep(post("/api/next-step", { answer: "done", review: false }, IP));
     expect(await store.sql("SELECT count FROM clicks")).toEqual([{ count: 1 }]);
+    expect(await store.sql("SELECT count FROM offer_test_clicks")).toEqual([{ count: 1 }]);
+    expect(await store.sql("SELECT count FROM next_steps")).toEqual([{ count: 1 }]);
     const stored = await everything(store);
     expect(stored).toContain("jo@news.example"); // the rows are there
     for (const secret of [IP, UA, "NoticewiseTestAgent", "x-forwarded-for"]) {
@@ -361,7 +426,7 @@ describe("the proxy", () => {
     const target = res.headers.get("x-middleware-rewrite") ?? "";
     const [, palette, offer] = target.match(/\/p\/([a-z_]+)\/([a-z_0-9]+)/) ?? [];
     expect(palette).toBeTruthy();
-    expect(res.cookies.get("nw_offer")?.value).toBe(offer);
+    expect(res.cookies.get("nw_offer")?.value).toBe(`${offer}.v2`);
     expect(res.cookies.get("nw_offer")).toMatchObject({
       httpOnly: true,
       maxAge: 60 * 60 * 24 * 90,
@@ -381,7 +446,7 @@ describe("the proxy", () => {
       throw new Error("should not count");
     };
     const res = await handle(
-      req("/", { cookie: "nw_palette=harbor_sage; nw_offer=pack_3" }),
+      req("/", { cookie: "nw_palette=harbor_sage; nw_offer=pack_3.v2" }),
       ev,
       never,
       never,
@@ -391,29 +456,32 @@ describe("the proxy", () => {
     expect(ev.pending).toEqual([]);
   });
 
-  it("gives a visitor from before the price test a price, without a new palette", async () => {
-    const ev = event();
-    const offers: unknown[] = [];
-    const res = await handle(
-      req("/", { cookie: "nw_palette=harbor_sage" }),
-      ev,
-      async () => {
-        throw new Error("should not count a visit");
-      },
-      async (o) => void offers.push(o),
-    );
-    const offer = res.cookies.get("nw_offer")?.value;
-    expect(["case_pass", "pack_3"]).toContain(offer);
-    expect(res.cookies.get("nw_palette")).toBeUndefined();
-    expect(res.headers.get("x-middleware-rewrite")).toContain(`/p/harbor_sage/${offer}`);
-    await Promise.all(ev.pending);
-    expect(offers).toEqual([offer]);
+  it("gives a visitor from before the price test, or from version 1, a price under version 2, without a new palette", async () => {
+    for (const cookie of ["nw_palette=harbor_sage", "nw_palette=harbor_sage; nw_offer=pack_3"]) {
+      const ev = event();
+      const offers: unknown[] = [];
+      const res = await handle(
+        req("/", { cookie }),
+        ev,
+        async () => {
+          throw new Error("should not count a visit");
+        },
+        async (o) => void offers.push(o),
+      );
+      const value = res.cookies.get("nw_offer")?.value;
+      expect(["case_pass.v2", "pack_3.v2"]).toContain(value);
+      const offer = value?.replace(".v2", "");
+      expect(res.cookies.get("nw_palette")).toBeUndefined();
+      expect(res.headers.get("x-middleware-rewrite")).toContain(`/p/harbor_sage/${offer}`);
+      await Promise.all(ev.pending);
+      expect(offers).toEqual([offer]);
+    }
   });
 
   it("shows ?theme= and ?offer= without changing a cookie or counting", async () => {
     const ev = event();
     const res = await handle(
-      req("/?theme=slate_teal", { cookie: "nw_palette=harbor_sage; nw_offer=pack_3" }),
+      req("/?theme=slate_teal", { cookie: "nw_palette=harbor_sage; nw_offer=pack_3.v2" }),
       ev,
     );
     expect(res.headers.get("x-middleware-rewrite")).toContain("/p/slate_teal/pack_3");
@@ -447,7 +515,9 @@ describe("the proxy", () => {
     await proxy(req("/?utm_source=reddit"), ev as never);
     await Promise.all(ev.pending);
     expect((await store.results()).channels).toEqual([{ key: "reddit", visits: 1, responses: 0 }]);
-    expect((await store.results()).offers.reduce((n, o) => n + o.visits, 0)).toBe(1);
+    const [current] = (await store.results()).offerTests;
+    expect(current?.version).toBe(2);
+    expect(current?.offers.reduce((n, o) => n + o.visits, 0)).toBe(1);
 
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const ev2 = event();

@@ -18,19 +18,19 @@ const atkinson = localFont({
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: "noticewise: understand confusing letters (in development)",
+  title: "noticewise: don't lose your benefits over a letter (in development)",
   description:
-    "noticewise is an app in development that explains confusing letters in plain words and helps you catch mistakes before you send a form. Tell us what would help.",
+    "noticewise is an app in development that explains confusing letters in plain words, starting with Medicaid and SNAP renewal notices, and helps you get the form right. Tell us what would help.",
   openGraph: {
     title: "noticewise (in development)",
-    description: "Understand any letter. Catch mistakes before you send a form.",
+    description: "Don't lose your benefits over a letter. Understand any confusing letter.",
     type: "website",
   },
   // The picture itself comes from opengraph-image.tsx and twitter-image.tsx.
   twitter: {
     card: "summary_large_image",
     title: "noticewise (in development)",
-    description: "Understand any letter. Catch mistakes before you send a form.",
+    description: "Don't lose your benefits over a letter. Understand any confusing letter.",
   },
 };
 

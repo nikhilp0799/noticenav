@@ -74,11 +74,17 @@ async function additions(browser: Browser) {
       };
       if (offer === OFFERS.values[0]) {
         await shot("hero-trust-lines", "#top");
+        await shot("xray-intro", "#xray > div > header");
         await page.getByRole("button", { name: "Show what matters" }).click();
         await page.getByRole("button", { name: /^within 30 days/ }).click();
         await shot("deadline-note", "#note-deadline");
         await page.getByRole("button", { name: /^Remind me/ }).click();
         await shot("reminder-open", "#note-deadline");
+        const next = page.getByRole("group", { name: "What would you need next?" });
+        await next.evaluate((el) => el.parentElement?.scrollIntoView({ block: "center" }));
+        await shot("next-step", "#xray > div > div:last-child");
+        await next.getByRole("button", { name: "Check my reply" }).click();
+        await shot("next-step-answered", "#xray > div > div:last-child");
       }
       await shot(`pricing-${offer}`, "#pricing");
       await page
@@ -129,10 +135,16 @@ async function heroSteps(browser: Browser) {
     await card.getByRole("button", { name: "Next" }).click();
     await shot("would-you-use-it");
     await chip("Maybe").click();
-    await card.getByText("4 of 6", { exact: true }).waitFor();
+    await card.getByText("4 of 8", { exact: true }).waitFor();
     await shot("fair-price");
     await chip("About $3 a month").click();
-    await card.getByText("5 of 6", { exact: true }).waitFor();
+    await card.getByText("5 of 8", { exact: true }).waitFor();
+    await shot("urgent-price");
+    await chip("About $10").click();
+    await card.getByText("6 of 8", { exact: true }).waitFor();
+    await shot("for-whom");
+    await chip("A parent or family member").click();
+    await card.getByText("7 of 8", { exact: true }).waitFor();
     await card
       .getByLabel(/The worst one/)
       .fill("The insurer's letter gave two different deadlines.");

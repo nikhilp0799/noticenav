@@ -1,12 +1,20 @@
 /**
- * Storage for the survey, early-access emails, "Talk to us" messages, visit counts and the
- * click counts of the planned-price test.
+ * Storage for the survey, early-access emails, "Talk to us" messages, visit counts, the
+ * counts of the planned-price test and the answers to "What would you need next?".
  *
  * One SQL implementation over a small query function: Neon's HTTP driver in production,
  * and PGlite (Postgres compiled to WebAssembly, in memory) for tests and local work, so
  * the tests run the real migration and the real queries.
  */
-import { OFFERS, offerTarget, type ClickTarget, type Offer } from "@/content/questions";
+import {
+  OFFERS,
+  OFFER_TEST,
+  offerTarget,
+  targetOffer,
+  type ClickTarget,
+  type NextStep,
+  type Offer,
+} from "@/content/questions";
 import type { Contact, Survey } from "./forms";
 import { SURVEY_SCHEMA_VERSION } from "./forms";
 import { redact } from "./redact";
@@ -23,13 +31,24 @@ export type Counts = Record<string, number>;
 export type Funnel = { key: string; visits: number; responses: number };
 /** A planned price: visitors assigned it, and clicks on it. */
 export type OfferFunnel = { key: Offer; visits: number; clicks: number };
+/** One version of the price test, never pooled with another. */
+export type OfferTest = { version: number; offers: OfferFunnel[] };
 /** What `recent` counts against a cap: the last hour of survey answers or messages, or
- * today's early-access emails or clicks (early_access keeps the date only). */
-export type CapKind = "survey" | "contact" | "early_access" | "click";
+ * today's early-access emails, clicks or next-step answers (early_access keeps the date
+ * only). */
+export type CapKind = "survey" | "contact" | "early_access" | "click" | "next";
 export type Results = {
   responses: number;
   overridesExcluded: number;
-  questions: { q1: Counts; q2: Counts; q3: Counts; q4: Counts };
+  /** forWhom and urgentPrice are optional: their counts leave out the unanswered. */
+  questions: {
+    q1: Counts;
+    q2: Counts;
+    q3: Counts;
+    q4: Counts;
+    urgentPrice: Counts;
+    forWhom: Counts;
+  };
   /** Responses by where they were sent from; "" counts rows sent before it was recorded. */
   placements: Counts;
   palettes: Funnel[];
@@ -38,10 +57,14 @@ export type Results = {
   worst: { createdAt: Date; text: string }[];
   /** Every counted visit (new palette assignments), the base for the reminder's rate. */
   visits: number;
-  offers: OfferFunnel[];
+  /** Every version with counts, and always the current one; newest first. */
+  offerTests: OfferTest[];
   reminderClicks: number;
   /** Clicks made while reviewing (`?theme=` or `?offer=`), left out unless included. */
   reviewClicksExcluded: number;
+  /** "What would you need next?" answers, and those given while reviewing, left out. */
+  nextSteps: Counts;
+  reviewNextExcluded: number;
 };
 export type ContactFields = Omit<Contact, "website" | "elapsedMs">;
 export type ContactMessage = ContactFields & { id: string; createdAt: Date };
@@ -60,8 +83,8 @@ export class PgStore {
     await this.sql(
       `INSERT INTO survey_responses
          (schema_version, palette, theme_override, q1, q2, q3, q4, worst,
-          utm_source, utm_medium, utm_campaign, placement)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+          utm_source, utm_medium, utm_campaign, placement, for_whom, urgent_price)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
       [
         SURVEY_SCHEMA_VERSION,
         s.palette,
@@ -75,6 +98,8 @@ export class PgStore {
         s.utm.medium,
         s.utm.campaign,
         s.placement,
+        s.forWhom,
+        s.urgentPrice,
       ],
     );
     if (s.email !== null) await this.saveEarlyAccess(s.email);
@@ -104,20 +129,44 @@ export class PgStore {
     );
   }
 
-  /** A new visitor assigned a planned price. */
+  /** A new visitor assigned a planned price, under the current version of the test. */
   async countOfferVisit(offer: Offer): Promise<void> {
     await this.sql(
-      `INSERT INTO offer_visits (day, offer, count) VALUES (current_date, $1, 1)
-       ON CONFLICT (day, offer) DO UPDATE SET count = offer_visits.count + 1`,
-      [offer],
+      `INSERT INTO offer_test_visits (day, version, offer, count)
+       VALUES (current_date, $1, $2, 1)
+       ON CONFLICT (day, version, offer) DO UPDATE SET count = offer_test_visits.count + 1`,
+      [OFFER_TEST.version, offer],
     );
   }
 
-  async countClick(target: ClickTarget, review: boolean): Promise<void> {
+  /**
+   * A click on "Remind me" or a price. A price clicked on a page of version 2 or later goes
+   * to that version's counts; version 1 (pages from before versions) keeps its own table.
+   */
+  async countClick(target: ClickTarget, review: boolean, version = 1): Promise<void> {
+    const offer = targetOffer(target);
+    if (offer && version >= 2) {
+      await this.sql(
+        `INSERT INTO offer_test_clicks (day, version, offer, review, count)
+         VALUES (current_date, $1, $2, $3, 1)
+         ON CONFLICT (day, version, offer, review)
+         DO UPDATE SET count = offer_test_clicks.count + 1`,
+        [version, offer, review],
+      );
+      return;
+    }
     await this.sql(
       `INSERT INTO clicks (day, target, review, count) VALUES (current_date, $1, $2, 1)
        ON CONFLICT (day, target, review) DO UPDATE SET count = clicks.count + 1`,
       [target, review],
+    );
+  }
+
+  async countNextStep(answer: NextStep, review: boolean): Promise<void> {
+    await this.sql(
+      `INSERT INTO next_steps (day, answer, review, count) VALUES (current_date, $1, $2, 1)
+       ON CONFLICT (day, answer, review) DO UPDATE SET count = next_steps.count + 1`,
+      [answer, review],
     );
   }
 
@@ -129,7 +178,11 @@ export class PgStore {
       contact:
         "SELECT count(*)::int AS n FROM contact_messages WHERE created_at > now() - interval '1 hour'",
       early_access: "SELECT count(*)::int AS n FROM early_access WHERE created_on = current_date",
-      click: "SELECT coalesce(sum(count), 0)::int AS n FROM clicks WHERE day = current_date",
+      click: `SELECT (
+          (SELECT coalesce(sum(count), 0) FROM clicks WHERE day = current_date) +
+          (SELECT coalesce(sum(count), 0) FROM offer_test_clicks WHERE day = current_date)
+        )::int AS n`,
+      next: "SELECT coalesce(sum(count), 0)::int AS n FROM next_steps WHERE day = current_date",
     }[kind];
     const [row] = await this.sql(query);
     return num(row?.n);
@@ -137,6 +190,7 @@ export class PgStore {
 
   async results(includeOverrides = false): Promise<Results> {
     const where = includeOverrides ? "TRUE" : "NOT theme_override";
+    const counted = includeOverrides ? "TRUE" : "NOT review";
     const q = (sql: string) => this.sql(sql);
     const [
       total,
@@ -155,6 +209,12 @@ export class PgStore {
       offerVisits,
       clicks,
       reviewClicks,
+      urgentPrice,
+      forWhom,
+      testVisits,
+      testClicks,
+      nextSteps,
+      reviewNext,
     ] = await Promise.all([
       q(`SELECT count(*)::int AS n FROM survey_responses WHERE ${where}`),
       q("SELECT count(*)::int AS n FROM survey_responses WHERE theme_override"),
@@ -185,11 +245,33 @@ export class PgStore {
            WHERE ${where} GROUP BY v`,
       ),
       q("SELECT offer AS v, sum(count)::int AS n FROM offer_visits GROUP BY offer"),
+      q(`SELECT target AS v, sum(count)::int AS n FROM clicks WHERE ${counted} GROUP BY target`),
       q(
-        `SELECT target AS v, sum(count)::int AS n FROM clicks
-           WHERE ${includeOverrides ? "TRUE" : "NOT review"} GROUP BY target`,
+        `SELECT (
+           (SELECT coalesce(sum(count), 0) FROM clicks WHERE review) +
+           (SELECT coalesce(sum(count), 0) FROM offer_test_clicks WHERE review)
+         )::int AS n`,
       ),
-      q("SELECT coalesce(sum(count), 0)::int AS n FROM clicks WHERE review"),
+      q(
+        `SELECT urgent_price AS v, count(*)::int AS n FROM survey_responses
+           WHERE urgent_price IS NOT NULL AND ${where} GROUP BY v`,
+      ),
+      q(
+        `SELECT for_whom AS v, count(*)::int AS n FROM survey_responses
+           WHERE for_whom IS NOT NULL AND ${where} GROUP BY v`,
+      ),
+      q(
+        `SELECT version, offer, sum(count)::int AS n FROM offer_test_visits
+           GROUP BY version, offer`,
+      ),
+      q(
+        `SELECT version, offer, sum(count)::int AS n FROM offer_test_clicks
+           WHERE ${counted} GROUP BY version, offer`,
+      ),
+      q(
+        `SELECT answer AS v, sum(count)::int AS n FROM next_steps WHERE ${counted} GROUP BY answer`,
+      ),
+      q("SELECT coalesce(sum(count), 0)::int AS n FROM next_steps WHERE review"),
     ]);
     const visitCounts = counts(visits);
     const responseCounts = counts(byPalette);
@@ -198,10 +280,39 @@ export class PgStore {
     const sources = [...new Set([...Object.keys(sourceVisits), ...Object.keys(sourceResponses)])];
     const offerVisitCounts = counts(offerVisits);
     const clickCounts = counts(clicks);
+    const byVersion = (rows: Row[]) =>
+      Object.fromEntries(rows.map((r) => [`${num(r.version)}:${String(r.offer)}`, num(r.n)]));
+    const testVisitCounts = byVersion(testVisits);
+    const testClickCounts = byVersion(testClicks);
+    const v1 = OFFERS.values.map((o) => ({
+      key: o,
+      visits: offerVisitCounts[o] ?? 0,
+      clicks: clickCounts[offerTarget(o)] ?? 0,
+    }));
+    const versions = new Set([OFFER_TEST.version, ...testVisits.map((r) => num(r.version))]);
+    for (const r of testClicks) versions.add(num(r.version));
+    const offerTests: OfferTest[] = [...versions]
+      .sort((a, b) => b - a)
+      .map((version) => ({
+        version,
+        offers: OFFERS.values.map((o) => ({
+          key: o,
+          visits: testVisitCounts[`${version}:${o}`] ?? 0,
+          clicks: testClickCounts[`${version}:${o}`] ?? 0,
+        })),
+      }));
+    if (v1.some((o) => o.visits || o.clicks)) offerTests.push({ version: 1, offers: v1 });
     return {
       responses: num(total[0]?.n),
       overridesExcluded: includeOverrides ? 0 : num(overrides[0]?.n),
-      questions: { q1: counts(q1), q2: counts(q2), q3: counts(q3), q4: counts(q4) },
+      questions: {
+        q1: counts(q1),
+        q2: counts(q2),
+        q3: counts(q3),
+        q4: counts(q4),
+        urgentPrice: counts(urgentPrice),
+        forWhom: counts(forWhom),
+      },
       placements: counts(placements),
       palettes: PALETTES.map((p) => ({
         key: p,
@@ -219,13 +330,11 @@ export class PgStore {
         text: String(r.worst),
       })),
       visits: Object.values(visitCounts).reduce((a, b) => a + b, 0),
-      offers: OFFERS.values.map((o) => ({
-        key: o,
-        visits: offerVisitCounts[o] ?? 0,
-        clicks: clickCounts[offerTarget(o)] ?? 0,
-      })),
+      offerTests,
       reminderClicks: clickCounts.reminder ?? 0,
       reviewClicksExcluded: includeOverrides ? 0 : num(reviewClicks[0]?.n),
+      nextSteps: counts(nextSteps),
+      reviewNextExcluded: includeOverrides ? 0 : num(reviewNext[0]?.n),
     };
   }
 

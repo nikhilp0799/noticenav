@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { DOCUMENTS, NOTHING_WRONG } from "@/content/questions";
+import { DOCUMENTS, NOTHING_WRONG, OFFER_TEST, targetOffer } from "@/content/questions";
 import { checkAdmin, safeEqual } from "@/lib/admin-auth";
 import {
   isOverride,
   isReviewUrl,
+  offerCookieValue,
+  offerFromCookie,
   randomOffer,
   randomPalette,
   resolveOffer,
@@ -16,6 +18,7 @@ import {
   contactSchema,
   earlyAccessSchema,
   fieldErrors,
+  nextStepSchema,
   surveySchema,
 } from "@/lib/forms";
 import { statements } from "@/lib/migrate";
@@ -78,8 +81,11 @@ describe("palette assignment", () => {
       override: false,
       assigned: true,
     });
-    expect(resolveOffer("case_pass", null)).toMatchObject({ offer: "case_pass", assigned: false });
-    expect(resolveOffer("case_pass", "pack_3")).toEqual({
+    expect(resolveOffer("case_pass.v2", null)).toMatchObject({
+      offer: "case_pass",
+      assigned: false,
+    });
+    expect(resolveOffer("case_pass.v2", "pack_3")).toEqual({
       offer: "pack_3",
       override: true,
       assigned: false,
@@ -105,6 +111,21 @@ describe("palette assignment", () => {
     const seen = { case_pass: 0, pack_3: 0 };
     for (let i = 0; i < 2000; i++) seen[randomOffer()] += 1;
     expect(Math.abs(seen.case_pass - 1000)).toBeLessThan(120);
+  });
+
+  it("keeps a price only from the current version of the test", () => {
+    expect(OFFER_TEST.version).toBe(2);
+    expect(offerCookieValue("pack_3")).toBe("pack_3.v2");
+    expect(offerFromCookie("pack_3.v2")).toBe("pack_3");
+    // Version 1 held the bare name: that visitor is assigned again, and counted, under 2.
+    for (const old of ["pack_3", "case_pass", "pack_3.v1", "pack_3.v2.x", "free.v2", "", undefined])
+      expect(offerFromCookie(old), String(old)).toBeUndefined();
+    expect(resolveOffer("case_pass", null, () => 0.7)).toMatchObject({
+      offer: "pack_3",
+      assigned: true,
+    });
+    expect(targetOffer("offer_pack_3")).toBe("pack_3");
+    expect(targetOffer("reminder")).toBeNull();
   });
 
   it("spreads palettes evenly over many visitors", () => {
@@ -184,7 +205,24 @@ describe("survey validation", () => {
     expect(surveySchema.safeParse({ ...validSurvey, q2: [NOTHING_WRONG] }).success).toBe(true);
   });
 
-  it("asks Q5 only with a Q1 answer: without one it is dropped", () => {
+  it("keeps the two optional questions optional, and accepts only their answers", () => {
+    const blank = surveySchema.parse(validSurvey); // a page from before they existed
+    expect([blank.urgentPrice, blank.forWhom]).toEqual([null, null]);
+    const empty = surveySchema.parse({ ...validSurvey, urgentPrice: "", forWhom: "" });
+    expect([empty.urgentPrice, empty.forWhom]).toEqual([null, null]);
+    const full = surveySchema.parse({ ...validSurvey, urgentPrice: "about_2", forWhom: "work" });
+    expect([full.urgentPrice, full.forWhom]).toEqual(["about_2", "work"]);
+    expect(surveySchema.safeParse({ ...validSurvey, urgentPrice: "about_3" }).success).toBe(false);
+    expect(surveySchema.safeParse({ ...validSurvey, forWhom: "boss" }).success).toBe(false);
+  });
+
+  it("asks Q5 and who it was for only with a Q1 answer: without one they are dropped", () => {
+    const none = surveySchema.parse({ ...validSurvey, q1: [], forWhom: "family" });
+    expect(none.forWhom).toBeNull();
+    expect(none.urgentPrice).toBeNull();
+    expect(surveySchema.parse({ ...validSurvey, q1: [], urgentPrice: "more" }).urgentPrice).toBe(
+      "more",
+    );
     expect(surveySchema.parse({ ...validSurvey, q1: [] }).worst).toBeNull();
     expect(surveySchema.parse({ ...validSurvey, worst: "   " }).worst).toBeNull();
     const long = surveySchema.safeParse({ ...validSurvey, worst: "x".repeat(281) });
@@ -244,12 +282,28 @@ describe("early access and click validation", () => {
   });
 
   it("knows only the counted buttons", () => {
+    // A page from before versions were sent showed version 1.
     expect(clickSchema.parse({ target: "offer_case_pass", review: false })).toEqual({
       target: "offer_case_pass",
       review: false,
+      version: 1,
     });
+    expect(clickSchema.parse({ target: "offer_pack_3", review: true, version: 2 }).version).toBe(2);
+    for (const version of [0, 3, 1.5, "2"])
+      expect(clickSchema.safeParse({ target: "reminder", review: false, version }).success).toBe(
+        false,
+      );
     expect(clickSchema.safeParse({ target: "offer_free", review: false }).success).toBe(false);
     expect(clickSchema.safeParse({ target: "reminder", review: "yes" }).success).toBe(false);
+  });
+
+  it("knows only the next-step answers", () => {
+    expect(nextStepSchema.parse({ answer: "next_letter", review: false })).toEqual({
+      answer: "next_letter",
+      review: false,
+    });
+    expect(nextStepSchema.safeParse({ answer: "buy", review: false }).success).toBe(false);
+    expect(nextStepSchema.safeParse({ answer: "done" }).success).toBe(false);
   });
 
   it("accepts the per-case price in the survey", () => {
