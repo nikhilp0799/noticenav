@@ -184,11 +184,39 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
       - **a deletion test:** once the result is returned, no file, cache entry or queue item
         holds the letter's images or text;
       - **a save test:** without a save nothing of the letter remains; with one, only the
-        chosen fields;
+        chosen fields (and, if one was made, the letter receipt of follow-up 31);
       - **canary coverage:** the canary tests run over the new paths, and over any error
         tracker or analytics added there;
       - **the worker's stderr:** keep the speech worker's stderr tail out of `WorkerError`
         once a request has been sent. A model library could print its input there.
+31. **Build the letter receipt in the app.**
+    - *From:* feedback by a 0-to-1 tech leader on LinkedIn, taken on by the founder on
+      2026-12-28. The design and test plan are in
+      [plans/step7_page_aware_verifier.md](plans/step7_page_aware_verifier.md), "The letter
+      receipt"; README Steps 7 and 13 carry it too.
+      - Because the letter rule deletes the original, a person needs proof of what the
+        letter said and when, if an agency later disputes it.
+      - Clinics keep paper folders, so the proof must print on one page.
+    - *What it is:* a receipt made only if the person saves or prints it. It holds:
+      - the deadlines with their type and the required actions;
+      - a masked snippet of each answer's source lines;
+      - the read-on date and time, printed large;
+      - a SHA-256 of the original image.
+
+      It also carries an ID and a format version, the fixed "Reflects the letter as read
+      on [date]" line, and a link to the previous receipt for the same case.
+    - *Why it waits:* no code answers a person's letter, and there is no result screen to
+      offer it from (`src/noticewise/api` is empty). It also needs:
+      - the verifier's role tags (this Step 7 build), to mask case numbers and IDs by role;
+      - follow-up 13's redaction gaps closed, or shown not to matter once masking is by role.
+    - *Unblocked by:* Step 13's app (the result screen and saved fields) and the Step 7
+      verifier. Then:
+      - build the receipt and its print layout;
+      - run the plan's tests: masking, the hash, the ID and versioning, the print layout,
+        no logging and the choice;
+      - extend the canary tests in follow-up 30 to every receipt path;
+      - settle the plan's three decisions: what else to mask, the masking style, and
+        signing.
 
 ## Open options (no work planned unless you choose them)
 
