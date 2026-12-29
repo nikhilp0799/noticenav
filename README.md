@@ -459,6 +459,13 @@ The assistant explains what a notice means using the program's own published rul
 - **Privacy: the letter rule.** It applies to every letter a person gives noticewise, in the app, a demo or the pilot:
   - **Originals go right after the result.** The photos, scans or PDFs and their full text are deleted as soon as the result has been shown. They are never cached, queued for later or backed up.
   - **Only extracted fields can stay, and only by choice.** A deadline, the actions and the amounts are kept only if the person chooses to save them; nothing is saved by default.
+  - **The letter receipt, also only by choice.** Since the original is deleted, a person who saves or prints a receipt keeps proof of what the letter said and when it was read. The receipt is a one-page printable record that holds:
+    - the deadlines, their type and the actions;
+    - a masked snippet of each answer's source lines;
+    - the date and time the letter was read;
+    - a hash of the original image.
+
+    It carries an ID and a format version, and it names the previous receipt for the same case. Design and test plan: [the Step 7 plan](docs/plans/step7_page_aware_verifier.md), "The letter receipt". It is built with the app in Step 13 ([follow-up 31](docs/followups.md)).
   - **No letter content in logs, error trackers or analytics, ever.** That covers images, text and extracted values. Logs say what happened (step, timing, status, error type), never what the letter said; error messages don't quote their input.
   - **Around it:** PII redaction in logs as a second line of defence, encryption at rest for saved fields, local processing, and an audit trail of actions (what was done, not what the letter said).
   - **Tested.** Canary letters and requests go through every path that touches letter content, on success and on failure, and the build fails if any of them shows up in logs, error output or error replies. The first of these tests exist (`tests/test_letter_privacy.py`, `web/landing/tests/unit/privacy.test.ts`); deletion after the result and the save choice get theirs when the app path exists ([follow-up 30](docs/followups.md)).
@@ -553,8 +560,16 @@ Experiment tracking in MLflow; fixed seeds; every result the mean of several see
 - PWA: camera capture with framing guidance, push-to-talk and hands-free voice, large type, works on low-end phones.
 - Pilot with the navigators from Step 1: real sessions on test documents, then (only with consent and safeguards) on real ones.
 - Every letter, in the app, any demo and the pilot, follows the Step 7 letter rule: the original is deleted once the result is shown, and only the fields a person chooses to save are kept.
+- **The letter receipt.** The result screen offers "Save a receipt" and "Print a receipt", and makes nothing unless one is chosen. The receipt is a one-page layout for paper and PDF, so a navigator can file it in the client's folder.
+  - The read-on date and time are printed large at the top.
+  - It carries an ID and a format version, such as "Receipt NW-2026-000123, format v1".
+  - It prints the line "Reflects the letter as read on [date]. If you get a new letter, check it again."
+  - It names the previous receipt when the case already has one.
+  - It is rendered on the device; no receipt content goes to logs, error reports or analytics.
 
-**Acceptance:** pilot feedback documented, including what did not work and what changed because of it.
+  Contents, masking, the hash and the test plan are in [the Step 7 plan](docs/plans/step7_page_aware_verifier.md), "The letter receipt"; the build is [follow-up 31](docs/followups.md). The pilot asks navigators whether the receipt works in their folders.
+
+**Acceptance:** pilot feedback documented, including what did not work and what changed because of it. The receipt's tests pass: masking, the hash, IDs and versions, the one-page print layout, and no receipt content in logs.
 
 ---
 

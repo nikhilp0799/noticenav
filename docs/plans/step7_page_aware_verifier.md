@@ -43,7 +43,10 @@ and the pilot.
    in memory or a temporary file for that one request only. There is no cache entry, queue
    item or backup of them.
 2. **Only extracted fields are kept: the deadline, the actions and the amounts.** They are
-   kept only if the person chooses to save them. Nothing is saved by default.
+   kept only if the person chooses to save them. Nothing is saved by default. The one
+   addition is the letter receipt (below): if the person chooses to save or print one, it
+   also keeps a masked snippet of each answer's source lines, the time the letter was
+   read and a hash of the original image.
 3. **No letter content may ever reach logs, error trackers or analytics.** That covers
    images, text and extracted values. Logs say what happened: the step, the timing, the
    status and the error type. They never say what the letter said. An exception raised by
@@ -67,6 +70,8 @@ changes when a person's letter goes through the same code:
   never include the value or the label words.
 - **The abstention message** names the failed check and the page ("check page 1"), never a
   value from the letter.
+- **The letter receipt** is the only record of a letter that may outlive the result, and
+  only by the person's choice. Its design and test plan are below.
 
 **Tests that exist now** (2026-12-28). Both suites fail the build if a canary shows up.
 They use canaries made at run time, so a traceback that quotes test source cannot match.
@@ -90,9 +95,140 @@ They use canaries made at run time, so a traceback that quotes test source canno
 - deletion after the result, and the save choice. No code answers a person's letter yet
   ([follow-up 30](../followups.md));
 - the speech worker's stderr tail, which `WorkerError` quotes when the worker fails. A model
-  library that printed its input there would leak it. The worker's own replies are covered.
+  library that printed its input there would leak it. The worker's own replies are covered;
+- the letter receipt, which does not exist yet. Its test plan is below.
 
-**This build adds:** the same canary test for `verify/` (see Tests).
+**This build adds:** the same canary test for `verify/` (see Tests). It adds no receipt
+code. The receipt is built with the app ([follow-up 31](../followups.md)).
+
+### The letter receipt (added 2026-12-28)
+
+From feedback by a 0-to-1 tech leader (LinkedIn), taken on by the founder.
+
+**The problem.** The letter rule deletes the original. If an agency later disputes a date
+or an action, the person still needs proof of what the letter said and when they read it.
+Clinics keep paper folders, so the proof has to print.
+
+**What a receipt holds, and nothing more:**
+- **The deadlines.** Each extracted deadline, with its type (received by or postmarked
+  by), and the required actions.
+  - Only answers the verifier accepted are printed.
+  - A field that abstained prints as "Not read: check the letter", never a guess.
+- **A masked snippet per answer:** the source lines the answer came from (the line holding
+  the supporting box, plus the label line above it when that is where the cue was), with
+  case numbers, ID numbers and SSNs masked.
+- **When the letter was read:** the date and time, with the time zone, from the server's
+  clock and not the phone's.
+- **A hash of the original:** the SHA-256 of each page's file exactly as the person gave
+  it, before any resizing or re-encoding, listed in page order. It lets a copy of that
+  file be matched to the receipt later, while noticewise keeps nothing of the letter.
+
+**Design rules:**
+- **Printable.** One page, on US Letter and on A4, on paper and as a PDF. It reads in black
+  and white (no meaning carried by colour), so a navigator can put it straight into the
+  client's folder.
+  - It is rendered on the device: browser print, with print CSS.
+  - No third-party PDF service sees it.
+  - The PDF's metadata holds only the receipt ID.
+- **The read-on date and time are printed large at the top.**
+- **An ID and a format version on every receipt, like a form number:** "Receipt
+  NW-2026-000123, format v1". Any change to a receipt's fields or layout bumps the format
+  version. Each version's renderer is kept, so an old receipt can still be told apart and
+  reproduced.
+- **A fixed line:** "Reflects the letter as read on [date]. If you get a new letter, check
+  it again."
+- **History in order.** When a new letter comes in on the same case, its receipt prints
+  "Follows receipt NW-2026-000098 (read on [date])", so a paper folder reads in order.
+
+**How the letter rule shapes it:**
+- **The original is still deleted right after the result is shown.** The receipt never
+  needs the original:
+  - the hash is computed when the letter arrives;
+  - the snippets are cut and masked when the answer record is built.
+- **Made only by choice.** A receipt is made only if the person chooses to save or print
+  it, while the result is on screen.
+  - If they do neither, the snippets go with the answer record and no receipt can be made
+    later.
+  - Printing without saving keeps nothing on our side except the issued ID.
+  - A saved receipt is kept with the saved fields, encrypted at rest. Deleting it deletes
+    it.
+- **Masking is by role first, then by pattern.**
+  - The verifier knows which occurrences on a line are case numbers or IDs (2A roles and
+    the cue table), so those are masked whatever their shape.
+  - `noticewise.log.redact` then runs over the result as a second pass.
+  - The pattern redactor alone is not enough. It misses IDs shorter than 9 digits and
+    7-digit phone numbers ([follow-up 13](../followups.md)), and many case numbers are
+    exactly that.
+  - Dates and amounts are never masked: they are what the receipt is for.
+- **Linking to the previous receipt never stores the case number.** The person, or the
+  navigator, picks the previous receipt from the person's saved receipts, or types the ID
+  printed on the paper copy in the folder.
+- **Nothing of a receipt reaches logs, error trackers or analytics.** This covers its
+  deadlines, actions, snippets and hash.
+  - The audit trail may record that receipt NW-2026-000123 (format v1) was saved or
+    printed. That is an action, not content.
+  - The canary tests above are extended to every receipt path.
+- **The ID is a label, not a key.** A receipt is never fetched by its ID alone: only from
+  the signed-in person's own saved receipts. A sequential ID is therefore safe to print.
+
+**Limits the receipt must not overstate:**
+- It records what noticewise read, and when. It is not a certified copy of the letter, and
+  it does not prove the agency sent it.
+- The hash matches the exact file the person gave. A new photo of the same paper has a
+  different hash. The app should tell the person to keep the photo if they may need to
+  match it later.
+
+**Test plan, for when the app exists:**
+- **Masking:**
+  - a property test over generated letters: no case number, ID or SSN survives in a
+    snippet, in any shape the 2A templates print (with dashes or spaces, letter prefixes,
+    short IDs);
+  - the deadline, its type, the actions and the amounts survive unchanged;
+  - a role-tagged ID that the pattern redactor misses is still masked.
+- **Hash:**
+  - the printed hash equals the SHA-256 of the bytes the person gave, before any image
+    processing, with one hash per page in page order;
+  - one changed byte gives a different hash;
+  - the hash is computed before the original is deleted, and the deletion test from
+    follow-up 30 still passes with a receipt made.
+- **ID and versioning:**
+  - IDs are unique and follow NW-YYYY-NNNNNN;
+  - every receipt carries its format version;
+  - a golden render of each format version is checked in, and a change to the layout or
+    the fields without a version bump fails the test;
+  - an old version still renders from its saved data;
+  - a receipt for a new letter on the same case names the previous receipt's ID and read-on
+    date;
+  - fetching a receipt by ID without the owner's session is refused.
+- **Print layout:**
+  - the print render is one page on US Letter and on A4, checked by page count in a headless
+    browser's PDF output;
+  - the read-on date is the largest text on the page;
+  - the fixed line is present with the right date;
+  - the page passes an axe check;
+  - it reads in grayscale.
+- **No logging:**
+  - a canary letter is saved, printed, linked to a previous receipt and deleted, on success
+    and on every failure path;
+  - no canary from its fields, snippets or hash appears in logs, warnings, stdout, stderr,
+    error replies, error-tracker events or analytics calls;
+  - `tests/test_letter_privacy.py` and `web/landing/tests/unit/privacy.test.ts` (or the
+    app's equivalent) gain these cases.
+- **The choice:**
+  - with neither save nor print, no receipt exists and the answer record's snippets are
+    gone once the result has been shown;
+  - with print only, nothing but the issued ID remains.
+
+**Decisions to review when it is built:**
+- **What else to mask.** Masking case numbers, IDs and SSNs is your list. A source line can
+  also hold a name, an address, a birth date or a bank account number. My recommendation:
+  mask those too, except a date the answer itself needs.
+- **Masking style.** A full mask ("Case no. ••••••") or the last four characters
+  ("••••4821"). The last four would help a navigator match a folder, but they reveal part of
+  the number. Full masking follows your rule as written, so it is the default.
+- **Signing.** A signature over the receipt's content, checkable against a published key,
+  would show that a printed receipt was not edited. It adds key management, so it is
+  listed but not planned.
 
 ## Decisions to review
 
