@@ -1,0 +1,56 @@
+{
+  "groups": {
+    "val/clean/all": {
+      "baseline": {
+        "accuracy": 0.9517,
+        "wrong_deadlines_stated": 0.0455
+      },
+      "verified": {
+        "accuracy": 0.9667,
+        "wrong_deadlines_stated": 0.0
+      }
+    },
+    "val/clean/single": {
+      "baseline": {
+        "accuracy": 0.897,
+        "wrong_deadlines_stated": 0.0887
+      },
+      "verified": {
+        "accuracy": 0.9379,
+        "wrong_deadlines_stated": 0.0
+      }
+    },
+    "val/real_photo/single": {
+      "baseline": {
+        "accuracy": 1.0,
+        "wrong_deadlines_stated": 0.0
+      },
+      "verified": {
+        "accuracy": 1.0,
+        "wrong_deadlines_stated": 0.0
+      }
+    },
+    "val/simulated/all": {
+      "baseline": {
+        "accuracy": 0.8385,
+        "wrong_deadlines_stated": 0.0303
+      },
+      "verified": {
+        "accuracy": 0.784,
+        "wrong_deadlines_stated": 0.0
+      }
+    },
+    "val/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7877,
+        "wrong_deadlines_stated": 0.0403
+      },
+      "verified": {
+        "accuracy": 0.7525,
+        "wrong_deadlines_stated": 0.0
+      }
+    }
+  },
+  "tau": 0.0,
+  "winner": "trace_exact"
+}

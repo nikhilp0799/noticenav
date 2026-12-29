@@ -10,7 +10,7 @@ what unblocks it.
   [data_card.md](data_card.md) and the plans' limitations sections. Later README steps are
   not listed either, unless an earlier step handed them a specific piece of work.
 
-Last reviewed: 2026-12-28.
+Last reviewed: 2026-12-29.
 
 ## Waiting for the shoot's photos to be reviewed
 
@@ -122,6 +122,10 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
       photos without it).
     - *Unblocked by:* the decision on A's future after Step 6, and real calibration photos
       of every condition (item 2's review provides them).
+    - *Step 7 (decision 10, 2026-12-29):* left alone on purpose. The detector lives in
+      `vision/preprocess.py`, whose hash is part of the OCR cache key, so any fix changes A's
+      OCR and with it the frozen A baseline. It can come back as a separate variant ("A with
+      a new detector") with its own val selection.
 
 ## Waiting for people
 
@@ -158,13 +162,6 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
       in-process with its event schema documented; the transport is not built.
     - *Unblocked by:* Step 13 (the app and the pilot).
 
-27. **Answer from the whole letter, and only from the page that prints the answer.**
-    - *From:* the Step 3 results. Most wrong deadlines (81 % of A's and 91 % of B's on
-      clean test pages) answer a question whose answer is printed on the letter's other
-      page, usually with the hearing deadline printed on page 2.
-    - *Unblocked by:* Step 6 (agents and tool calling): read every page of a letter, keep
-      which page each value came from, and answer "not on this page" per page before
-      combining.
 30. **The letter rule in the app, a demo and the pilot: tests for deletion and saving.**
     - *From:* the founder's privacy rule of 2026-12-28. It is in README Step 7 and in
       [plans/step7_page_aware_verifier.md](plans/step7_page_aware_verifier.md), "The letter
@@ -217,6 +214,66 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
       - extend the canary tests in follow-up 30 to every receipt path;
       - settle the plan's three decisions: what else to mask, the masking style, and
         signing.
+
+32. **The prompt-injection suite (README Step 7).**
+    - *From:* [plans/step7_page_aware_verifier.md](plans/step7_page_aware_verifier.md),
+      out of scope there. A letter is untrusted input: printed text must never become an
+      instruction.
+    - *Why it waits:* the Step 7 core build was page-aware answering and the source verifier.
+    - *Unblocked by:* a set of adversarial printed documents (a new 2A layout family that
+      prints instructions) and a decision on what counts as a pass.
+33. **Escalation to a person, beyond the abstention message (README Step 7).**
+    - *From:* the same plan, out of scope there. The verified system now says which check
+      failed and which page to photograph again; nothing hands a case to a person.
+    - *Unblocked by:* the pilot navigators (Step 1, item 10) agreeing on how a case reaches
+      them, and consent wording.
+34. **Real photos of test_v2, layout G included.**
+    - *From:* plan decision 6. test_v2 has clean pages and simulated photos only; real
+      photos would need a new print and shoot.
+    - *Unblocked by:* a printset of test_v2 notices (`noticewise data printset` on the s2-n140
+      notices) and a shoot, after the first shoot's review (items 1 to 5).
+35. **A 2A check that page content never runs into a pinned footer or slip.**
+    - *From:* the agent that wrote layout G (2026-12-29). Its page 1 footer and page 3 return
+      slip are pinned to the bottom of the sheet; the page-count check would not catch body
+      text that grew into them. In the 140 test_v2 notices there is room to spare (about 2.5
+      inches on page 1 and 3.5 on page 3 in the agent's samples).
+    - *Unblocked by:* nothing; a box-overlap check in `data/locate.py` would cover every
+      layout. Changing 2A code reruns the generate stages, which must stay byte-identical.
+36. **Bring the DVC lock up to date after the Step 7 build.**
+    - *From:* the Step 7 build. Layout G changed `data/templates` and the `generate` command
+      now names its layouts, so `generate` is stale; its rerun is byte-identical (checked
+      2026-12-28 on all 200 notices). test_v2 changed `data/dataset/splits` and `questions`,
+      so `splits`, `augment`, `questions`, `eval_simulated` and `eval_val_{ocr_llm,vlm}` are
+      stale too. Their val items and questions are unchanged and every model output is
+      cached, so their reruns are identical; the frozen `eval_test_*` and `verify_test_*`
+      stages are not rerun. The `verify_*` stages ran outside DVC on 2026-12-28 and 12-29
+      (val, then the frozen test campaign); their outputs are in place and need `dvc commit`
+      to be recorded, not a rerun.
+    - *Unblocked by:* the owner's `dvc repro` and `dvc commit` (DVC is not run by the
+      assistant).
+
+37. **Check comparison questions: earliest, latest, the sum of several values.**
+    - *From:* the Step 7 results (2026-12-29). The only wrong deadline left on `test_v2`
+      is one letter asked for the earliest item due date: the model gave the first item's
+      date, which is printed with the right role, so every check passed. The verifier
+      checks one value against its source, not how values compare.
+    - *Why it waits:* the verify code is frozen and `test_v2` has been used. A fix
+      (compute the earliest from every value tagged with the role and reject a different
+      answer) needs a new held-out set to be measured honestly.
+    - *Unblocked by:* a new held-out run (a new seed, like `test_v2`) or real letters from
+      the pilot; then a new freeze and one run.
+38. **Role cues that transfer to unseen layouts, and a stricter documents check.**
+    - *From:* the Step 7 results. On layouts E and G the cue table tags 74 % and 80 % of
+      values right (90 to 100 % on the five layouts it was written from). Two named
+      failures: the multilingual taglines print the language-line number after "call",
+      which the table reads as the office phone; and the documents check accepts any
+      document words on a page, so layout G's pages 2 and 3 conflict with page 1 on half
+      the clean letters. The fallback to a text model is not the answer: it brought wrong
+      deadlines back (9 of 40 layout E letters).
+    - *Why it waits:* any change is tuned on what `test_v2` showed, so `test_v2` can no
+      longer measure it.
+    - *Unblocked by:* the same new held-out set as item 37, and ideally real letters from
+      more agencies (Step 1).
 
 ## Open options (no work planned unless you choose them)
 
@@ -328,3 +385,11 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
     the 40 suggested error causes (three rule bugs fixed first, then 8 rows changed by
     hand) and the README Step 3 block are written. Results:
     [results/step3_document_vision.md](results/step3_document_vision.md) and the README.
+27. **Answer from the whole letter, and only from the page that prints the answer.** Done
+    2026-12-29 in Step 7, not Step 6 as first planned: page-aware answering and the source
+    verifier, frozen on val, run once on the fresh `test_v2` and on the old test sets.
+    Wrong deadlines stated on `test_v2` fell from 243 to 2 (A) and from 205 to 0 (B) of
+    2,142 deadline questions; other-page questions are answered "not on the pages
+    provided" for 650 of 657 on seen layouts. Results:
+    [results/step7_page_aware_verifier.md](results/step7_page_aware_verifier.md),
+    `docs/results/step7_metrics/` and the ledger `docs/results/step7_test_runs.jsonl`.

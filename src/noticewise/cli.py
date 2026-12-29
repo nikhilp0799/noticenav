@@ -18,6 +18,7 @@ from noticewise.data.config import load_data_config
 from noticewise.doctor import run_checks
 from noticewise.eval_cli import eval_app
 from noticewise.speech_cli import speech_app
+from noticewise.verify_cli import verify_app
 
 app = typer.Typer(
     name="noticewise",
@@ -34,6 +35,7 @@ data_app = typer.Typer(help="Build datasets (Step 2).", no_args_is_help=True)
 app.add_typer(data_app, name="data")
 app.add_typer(eval_app, name="eval")
 app.add_typer(speech_app, name="speech")
+app.add_typer(verify_app, name="verify")
 
 DATA_EXTRA_HINT = "install the data extra with: uv sync --extra data"
 
@@ -102,6 +104,14 @@ def data_generate(
     overwrite: Annotated[
         bool, typer.Option("--overwrite", help="Replace a previous run in --out.")
     ] = False,
+    layouts: Annotated[
+        str | None,
+        typer.Option(
+            "--layouts",
+            help="Comma-separated layout ids to use (default: every layout). Keeps a run's "
+            "layouts fixed when a new layout is added.",
+        ),
+    ] = None,
 ) -> None:
     """Generate synthetic notices: PDFs, PNGs, ground_truth.jsonl and manifest.json."""
     # Imported here, not at module level: these need the optional "data" extra (WeasyPrint,
@@ -123,8 +133,15 @@ def data_generate(
             / default_run_id(types, seed, n, cfg.sha256())
         )
         started = time.perf_counter()
+        chosen = None if layouts is None else [x.strip() for x in layouts.split(",") if x.strip()]
         result = generate_run(
-            cfg, n=n, seed=seed, out=target, notice_types=types, overwrite=overwrite
+            cfg,
+            n=n,
+            seed=seed,
+            out=target,
+            notice_types=types,
+            overwrite=overwrite,
+            layouts=chosen,
         )
     except (ConfigError, GenerationError, GroundTruthError) as exc:
         typer.echo(f"error: {exc}", err=True)

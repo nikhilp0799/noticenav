@@ -15,6 +15,7 @@ pytest_plugins = [
     "tests.fixtures.dataset",
     "tests.fixtures.evals",
     "tests.fixtures.speech",
+    "tests.fixtures.verify",
 ]
 
 REPO_ROOT = Path(__file__).resolve().parents[1]

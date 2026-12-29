@@ -89,12 +89,29 @@ def default_run_id(notice_types: Sequence[str], seed: int, n: int, config_sha: s
     return f"{types}-s{seed}-n{n}-{config_sha[:8]}"
 
 
-def load_layouts(cfg: DataConfig, notice_types: Sequence[str]) -> dict[str, list[Layout]]:
+def load_layouts(
+    cfg: DataConfig, notice_types: Sequence[str], only: Sequence[str] | None = None
+) -> dict[str, list[Layout]]:
+    """Every layout of each notice type, or only the layout ids in ``only``.
+
+    ``only`` keeps a run's layouts fixed when a new layout folder is added: layouts are
+    assigned round-robin, so an extra one would change which layout every notice gets.
+    """
     shared = (cfg.templates_dir / SHARED_DIR, cfg.templates_dir / FONTS_DIR)
+    found = {t: discover_layouts(cfg.templates_dir, t) for t in notice_types}
+    if only is not None:
+        unknown = sorted(set(only) - {x for ids in found.values() for x in ids})
+        if unknown:
+            available = sorted(x for ids in found.values() for x in ids)
+            raise ConfigError(f"unknown layout(s) {unknown}; available: {available}")
+        found = {t: [x for x in ids if x in set(only)] for t, ids in found.items()}
+        empty = sorted(t for t, ids in found.items() if not ids)
+        if empty:
+            raise ConfigError(f"--layouts leaves no layout for notice type(s) {empty}")
     layouts: dict[str, list[Layout]] = {}
     for notice_type in notice_types:
         layouts[notice_type] = []
-        for layout_id in discover_layouts(cfg.templates_dir, notice_type):
+        for layout_id in found[notice_type]:
             layout_dir = cfg.templates_dir / notice_type / layout_id
             layouts[notice_type].append(
                 Layout(
@@ -309,8 +326,13 @@ def generate_run(
     out: Path,
     notice_types: Sequence[str] | None = None,
     overwrite: bool = False,
+    layouts: Sequence[str] | None = None,
 ) -> RunResult:
-    """Generate ``n`` notices into ``out``. See the module docstring for determinism rules."""
+    """Generate ``n`` notices into ``out``. See the module docstring for determinism rules.
+
+    ``layouts`` limits the run to those layout ids (see ``load_layouts``); the manifest's
+    ``templates`` then lists only them.
+    """
     if n < 1:
         raise GenerationError("n must be at least 1")
     types = sorted(notice_types) if notice_types else sorted(cfg.notice_types)
@@ -319,7 +341,7 @@ def generate_run(
         raise ConfigError(
             f"unknown notice type(s) {unknown}; configured: {sorted(cfg.notice_types)}"
         )
-    layouts = load_layouts(cfg, types)
+    chosen = load_layouts(cfg, types, layouts)
     env = make_environment(cfg.templates_dir)
     _prepare_out(out, overwrite)
 
@@ -328,7 +350,7 @@ def generate_run(
     lines: list[str] = []
     for index in range(n):
         notice_type = types[index % len(types)]
-        type_layouts = layouts[notice_type]
+        type_layouts = chosen[notice_type]
         layout = type_layouts[(index // len(types)) % len(type_layouts)]
         generated = generate_notice(cfg, env, layout, run_seed=seed, index=index)
         notice = generated.notice
@@ -355,7 +377,7 @@ def generate_run(
                 "pages": layout.config.pages,
                 "count": template_counts[layout.template_id],
             }
-            for type_layouts in layouts.values()
+            for type_layouts in chosen.values()
             for layout in type_layouts
         },
         "counts": {"notices": n, "pages": pages},

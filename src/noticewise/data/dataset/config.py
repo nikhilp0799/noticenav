@@ -39,7 +39,8 @@ QUESTION_TYPES: Final = (
     "earliest_item_deadline",
     "item_deadline",
 )
-MODEL_SPLITS: Final = ("train", "val", "test", "test_unseen_layout")
+MODEL_SPLITS: Final = ("train", "val", "test", "test_unseen_layout", "test_v2")
+HeldOutSplit = Literal["test_v2"]
 FRACTION_TOLERANCE: Final = 1e-9
 
 PhotoTier = Literal["full", "value_only"]  # see data/dataset/tiers.py
@@ -58,11 +59,28 @@ class Sources(_Frozen):
     audit: Path | None = None
     # Label-quality tiers of real photos that become items (data/dataset/tiers.py).
     photo_tiers: tuple[PhotoTier, ...] = ("full",)
+    # 2A runs whose every notice goes to one held-out split, outside the hash rule (rule
+    # held_out_run). Adding one never moves an existing item.
+    held_out_runs: dict[Path, HeldOutSplit] = Field(default_factory=dict)
 
     @field_validator("synthetic_runs", "printsets", mode="after")
     @classmethod
     def _resolve_many(cls, value: tuple[Path, ...], info: ValidationInfo) -> tuple[Path, ...]:
         return tuple(_resolve(v, info) for v in value)
+
+    @field_validator("held_out_runs", mode="after")
+    @classmethod
+    def _resolve_held_out(
+        cls, value: dict[Path, HeldOutSplit], info: ValidationInfo
+    ) -> dict[Path, HeldOutSplit]:
+        return {_resolve(k, info): v for k, v in value.items()}
+
+    @model_validator(mode="after")
+    def _held_out_apart(self) -> Self:
+        both = sorted(str(p) for p in set(self.synthetic_runs) & set(self.held_out_runs))
+        if both:
+            raise ValueError(f"a run is either a synthetic run or a held-out run, not both: {both}")
+        return self
 
     @field_validator("curated_photos", "audit", mode="after")
     @classmethod
@@ -87,8 +105,11 @@ class SplitSettings(_Frozen):
     salt: str = Field(min_length=8)
     fractions: Fractions
     held_out_layouts: tuple[str, ...] = ()
+    # Layouts that exist only in held-out runs: the leakage check fails if one appears in
+    # any other split.
+    held_out_run_layouts: tuple[str, ...] = ()
 
-    @field_validator("held_out_layouts")
+    @field_validator("held_out_layouts", "held_out_run_layouts")
     @classmethod
     def _slugs(cls, value: tuple[str, ...]) -> tuple[str, ...]:
         bad = [v for v in value if not re.match(SLUG_RE, v)]

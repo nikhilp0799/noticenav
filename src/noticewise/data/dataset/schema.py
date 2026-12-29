@@ -15,9 +15,10 @@ from noticewise.evals.answers import Kind
 # "simulated" items are evaluation-only photo simulations of val and test pages (Step 3,
 # data/eval/simulated); they never enter the 2C dataset and no model trains on them.
 Source = Literal["clean", "augmented", "real_photo", "simulated"]
-SplitName = Literal["train", "val", "test", "test_unseen_layout", "calibration"]
-EVAL_SPLITS: Final = ("val", "test", "test_unseen_layout")
-Rule = Literal["held_out_layout", "hash", "calibration_photo"]
+# test_v2: a fresh held-out set, every notice of a later 2A run (Step 7, rule held_out_run).
+SplitName = Literal["train", "val", "test", "test_unseen_layout", "test_v2", "calibration"]
+EVAL_SPLITS: Final = ("val", "test", "test_unseen_layout", "test_v2")
+Rule = Literal["held_out_layout", "hash", "calibration_photo", "held_out_run"]
 ImageVariant = Literal["original", "inpainted"]
 InFrame = Literal["full", "partial", "none"]
 BoxTolerance = Literal["exact", "real_paper"]

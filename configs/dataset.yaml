@@ -22,6 +22,12 @@ sources:
   # code read, scored on answers only. Rejected (no QR) and held photos never enter.
   # value_only added on 2026-12-22 (follow-up 23).
   photo_tiers: [full, value_only]
+  # Step 7's fresh held-out set (docs/plans/step7_page_aware_verifier.md, decision 6): every
+  # notice of this run goes to test_v2 (rule held_out_run), outside the hash rule, so no
+  # existing item moves and split.version stays 1. Generated 2026-12-29, after the verify
+  # config was frozen.
+  held_out_runs:
+    data/synthetic/s2-n140: test_v2
 
 split:
   # Changing the salt, the fractions or the held-out layouts moves items between splits.
@@ -31,6 +37,9 @@ split:
   fractions: { train: 0.70, val: 0.10, test: 0.20 }
   # A whole layout the models never see in train or val (reasoning in the plan).
   held_out_layouts: [layout_e_two_column]
+  # Layouts that exist only in held-out runs; the leakage check fails if one shows up in any
+  # other split. Layout G was written for test_v2 after the verifier was frozen.
+  held_out_run_layouts: [layout_g_three_page]
 
 augment:
   version: 1

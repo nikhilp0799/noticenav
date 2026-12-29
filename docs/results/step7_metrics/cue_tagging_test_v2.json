@@ -1,0 +1,553 @@
+{
+  "clean": {
+    "deadline_roles": {
+      "accuracy": 0.8874,
+      "n": 302,
+      "unknown": 0.1126,
+      "wrong": 0.0
+    },
+    "roles": {
+      "accuracy": 0.9115,
+      "n": 3301,
+      "unknown": 0.0636,
+      "wrong": 0.0248
+    },
+    "roles_by_layout": {
+      "layout_a_letter": {
+        "accuracy": 1.0,
+        "n": 440,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_b_summary_box": {
+        "accuracy": 0.9823,
+        "n": 451,
+        "unknown": 0.0155,
+        "wrong": 0.0022
+      },
+      "layout_c_prefilled_form": {
+        "accuracy": 0.9938,
+        "n": 480,
+        "unknown": 0.0063,
+        "wrong": 0.0
+      },
+      "layout_d_action_table": {
+        "accuracy": 0.9701,
+        "n": 469,
+        "unknown": 0.0299,
+        "wrong": 0.0
+      },
+      "layout_e_two_column": {
+        "accuracy": 0.7432,
+        "n": 444,
+        "unknown": 0.1216,
+        "wrong": 0.1351
+      },
+      "layout_f_staggered_table": {
+        "accuracy": 0.9023,
+        "n": 512,
+        "unknown": 0.0977,
+        "wrong": 0.0
+      },
+      "layout_g_three_page": {
+        "accuracy": 0.796,
+        "n": 505,
+        "unknown": 0.1624,
+        "wrong": 0.0416
+      }
+    },
+    "roles_by_truth": {
+      "case_number": {
+        "accuracy": 1.0,
+        "n": 220,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "coverage_end_date": {
+        "accuracy": 0.8571,
+        "n": 140,
+        "unknown": 0.1429,
+        "wrong": 0.0
+      },
+      "date_of_birth": {
+        "accuracy": 1.0,
+        "n": 20,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "form_number": {
+        "accuracy": 0.3936,
+        "n": 94,
+        "unknown": 0.383,
+        "wrong": 0.2234
+      },
+      "hearing_request_deadline": {
+        "accuracy": 1.0,
+        "n": 127,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "item_deadline": {
+        "accuracy": 1.0,
+        "n": 57,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "language_line_phone": {
+        "accuracy": 0.9526,
+        "n": 970,
+        "unknown": 0.0258,
+        "wrong": 0.0216
+      },
+      "monthly_income_limit": {
+        "accuracy": 1.0,
+        "n": 140,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "monthly_income_on_file": {
+        "accuracy": 1.0,
+        "n": 140,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "monthly_premium": {
+        "accuracy": 1.0,
+        "n": 140,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "notice_date": {
+        "accuracy": 0.8551,
+        "n": 138,
+        "unknown": 0.1449,
+        "wrong": 0.0
+      },
+      "office_phone": {
+        "accuracy": 0.7611,
+        "n": 314,
+        "unknown": 0.2389,
+        "wrong": 0.0
+      },
+      "printed_date": {
+        "accuracy": 1.0,
+        "n": 139,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "reference_id": {
+        "accuracy": 0.8561,
+        "n": 139,
+        "unknown": 0.0,
+        "wrong": 0.1439
+      },
+      "response_deadline": {
+        "accuracy": 0.8612,
+        "n": 245,
+        "unknown": 0.1388,
+        "wrong": 0.0
+      },
+      "tty_phone": {
+        "accuracy": 0.9281,
+        "n": 278,
+        "unknown": 0.0,
+        "wrong": 0.0719
+      }
+    },
+    "top_confusions": [
+      {
+        "n": 75,
+        "tagged": "unknown",
+        "truth": "office_phone"
+      },
+      {
+        "n": 36,
+        "tagged": "unknown",
+        "truth": "form_number"
+      },
+      {
+        "n": 34,
+        "tagged": "unknown",
+        "truth": "response_deadline"
+      },
+      {
+        "n": 25,
+        "tagged": "unknown",
+        "truth": "language_line_phone"
+      },
+      {
+        "n": 20,
+        "tagged": "form_number",
+        "truth": "reference_id"
+      },
+      {
+        "n": 20,
+        "tagged": "case_number",
+        "truth": "form_number"
+      },
+      {
+        "n": 20,
+        "tagged": "unknown",
+        "truth": "notice_date"
+      },
+      {
+        "n": 20,
+        "tagged": "office_phone",
+        "truth": "language_line_phone"
+      },
+      {
+        "n": 20,
+        "tagged": "office_phone",
+        "truth": "tty_phone"
+      },
+      {
+        "n": 20,
+        "tagged": "unknown",
+        "truth": "coverage_end_date"
+      },
+      {
+        "n": 1,
+        "tagged": "reference_id",
+        "truth": "form_number"
+      },
+      {
+        "n": 1,
+        "tagged": "tty_phone",
+        "truth": "language_line_phone"
+      }
+    ],
+    "type": {
+      "accuracy": 1.0,
+      "n": 118,
+      "unknown": 0.0,
+      "wrong": 0.0
+    },
+    "type_by_layout": {
+      "layout_a_letter": {
+        "accuracy": 1.0,
+        "n": 20,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_b_summary_box": {
+        "accuracy": 1.0,
+        "n": 20,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_c_prefilled_form": {
+        "accuracy": 1.0,
+        "n": 20,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_d_action_table": {
+        "accuracy": 1.0,
+        "n": 20,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_e_two_column": {
+        "accuracy": 1.0,
+        "n": 6,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_f_staggered_table": {
+        "accuracy": 1.0,
+        "n": 20,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_g_three_page": {
+        "accuracy": 1.0,
+        "n": 12,
+        "unknown": 0.0,
+        "wrong": 0.0
+      }
+    }
+  },
+  "simulated": {
+    "deadline_roles": {
+      "accuracy": 0.785,
+      "n": 214,
+      "unknown": 0.2103,
+      "wrong": 0.0047
+    },
+    "roles": {
+      "accuracy": 0.859,
+      "n": 2624,
+      "unknown": 0.1086,
+      "wrong": 0.0324
+    },
+    "roles_by_layout": {
+      "layout_a_letter": {
+        "accuracy": 0.8856,
+        "n": 367,
+        "unknown": 0.109,
+        "wrong": 0.0054
+      },
+      "layout_b_summary_box": {
+        "accuracy": 0.9568,
+        "n": 370,
+        "unknown": 0.0378,
+        "wrong": 0.0054
+      },
+      "layout_c_prefilled_form": {
+        "accuracy": 0.9288,
+        "n": 365,
+        "unknown": 0.0712,
+        "wrong": 0.0
+      },
+      "layout_d_action_table": {
+        "accuracy": 0.9194,
+        "n": 372,
+        "unknown": 0.0753,
+        "wrong": 0.0054
+      },
+      "layout_e_two_column": {
+        "accuracy": 0.73,
+        "n": 363,
+        "unknown": 0.1322,
+        "wrong": 0.1377
+      },
+      "layout_f_staggered_table": {
+        "accuracy": 0.873,
+        "n": 441,
+        "unknown": 0.1111,
+        "wrong": 0.0159
+      },
+      "layout_g_three_page": {
+        "accuracy": 0.7052,
+        "n": 346,
+        "unknown": 0.2312,
+        "wrong": 0.0636
+      }
+    },
+    "roles_by_truth": {
+      "case_number": {
+        "accuracy": 0.9634,
+        "n": 164,
+        "unknown": 0.0244,
+        "wrong": 0.0122
+      },
+      "coverage_end_date": {
+        "accuracy": 0.7586,
+        "n": 116,
+        "unknown": 0.2155,
+        "wrong": 0.0259
+      },
+      "date_of_birth": {
+        "accuracy": 1.0,
+        "n": 17,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "form_number": {
+        "accuracy": 0.3519,
+        "n": 54,
+        "unknown": 0.4259,
+        "wrong": 0.2222
+      },
+      "hearing_request_deadline": {
+        "accuracy": 0.9722,
+        "n": 108,
+        "unknown": 0.0278,
+        "wrong": 0.0
+      },
+      "item_deadline": {
+        "accuracy": 0.875,
+        "n": 40,
+        "unknown": 0.1,
+        "wrong": 0.025
+      },
+      "language_line_phone": {
+        "accuracy": 0.8308,
+        "n": 780,
+        "unknown": 0.1282,
+        "wrong": 0.041
+      },
+      "monthly_income_limit": {
+        "accuracy": 0.9286,
+        "n": 126,
+        "unknown": 0.0556,
+        "wrong": 0.0159
+      },
+      "monthly_income_on_file": {
+        "accuracy": 0.9677,
+        "n": 124,
+        "unknown": 0.0323,
+        "wrong": 0.0
+      },
+      "monthly_premium": {
+        "accuracy": 0.9524,
+        "n": 126,
+        "unknown": 0.0317,
+        "wrong": 0.0159
+      },
+      "notice_date": {
+        "accuracy": 0.8452,
+        "n": 84,
+        "unknown": 0.1548,
+        "wrong": 0.0
+      },
+      "office_phone": {
+        "accuracy": 0.8039,
+        "n": 255,
+        "unknown": 0.1961,
+        "wrong": 0.0
+      },
+      "printed_date": {
+        "accuracy": 1.0,
+        "n": 121,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "reference_id": {
+        "accuracy": 0.7723,
+        "n": 101,
+        "unknown": 0.0396,
+        "wrong": 0.1881
+      },
+      "response_deadline": {
+        "accuracy": 0.7644,
+        "n": 174,
+        "unknown": 0.2356,
+        "wrong": 0.0
+      },
+      "tty_phone": {
+        "accuracy": 0.9359,
+        "n": 234,
+        "unknown": 0.0128,
+        "wrong": 0.0513
+      }
+    },
+    "top_confusions": [
+      {
+        "n": 100,
+        "tagged": "unknown",
+        "truth": "language_line_phone"
+      },
+      {
+        "n": 50,
+        "tagged": "unknown",
+        "truth": "office_phone"
+      },
+      {
+        "n": 41,
+        "tagged": "unknown",
+        "truth": "response_deadline"
+      },
+      {
+        "n": 25,
+        "tagged": "unknown",
+        "truth": "coverage_end_date"
+      },
+      {
+        "n": 23,
+        "tagged": "unknown",
+        "truth": "form_number"
+      },
+      {
+        "n": 19,
+        "tagged": "form_number",
+        "truth": "reference_id"
+      },
+      {
+        "n": 18,
+        "tagged": "office_phone",
+        "truth": "language_line_phone"
+      },
+      {
+        "n": 14,
+        "tagged": "tty_phone",
+        "truth": "language_line_phone"
+      },
+      {
+        "n": 13,
+        "tagged": "unknown",
+        "truth": "notice_date"
+      },
+      {
+        "n": 12,
+        "tagged": "office_phone",
+        "truth": "tty_phone"
+      },
+      {
+        "n": 11,
+        "tagged": "case_number",
+        "truth": "form_number"
+      },
+      {
+        "n": 7,
+        "tagged": "unknown",
+        "truth": "monthly_income_limit"
+      },
+      {
+        "n": 4,
+        "tagged": "unknown",
+        "truth": "case_number"
+      },
+      {
+        "n": 4,
+        "tagged": "unknown",
+        "truth": "monthly_income_on_file"
+      },
+      {
+        "n": 4,
+        "tagged": "unknown",
+        "truth": "monthly_premium"
+      }
+    ],
+    "type": {
+      "accuracy": 0.9877,
+      "n": 81,
+      "unknown": 0.0123,
+      "wrong": 0.0
+    },
+    "type_by_layout": {
+      "layout_a_letter": {
+        "accuracy": 1.0,
+        "n": 20,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_b_summary_box": {
+        "accuracy": 1.0,
+        "n": 16,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_c_prefilled_form": {
+        "accuracy": 1.0,
+        "n": 14,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_d_action_table": {
+        "accuracy": 1.0,
+        "n": 9,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_e_two_column": {
+        "accuracy": 1.0,
+        "n": 4,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_f_staggered_table": {
+        "accuracy": 0.9091,
+        "n": 11,
+        "unknown": 0.0909,
+        "wrong": 0.0
+      },
+      "layout_g_three_page": {
+        "accuracy": 1.0,
+        "n": 7,
+        "unknown": 0.0,
+        "wrong": 0.0
+      }
+    }
+  }
+}

@@ -47,7 +47,13 @@ def test_every_layout_renders_with_declared_page_count(
 ) -> None:
     layouts = discover_layouts(data_cfg.templates_dir, CRR)
     counts = Counter(n.template_id for n in session_notices)
-    assert counts == {f"{CRR}/{layout}": SESSION_RUN_N // len(layouts) for layout in layouts}
+    # Round-robin: the first SESSION_RUN_N % len(layouts) layouts get one notice more.
+    share, extra = divmod(SESSION_RUN_N, len(layouts))
+    assert counts == {
+        f"{CRR}/{layout}": share + (i < extra)
+        for i, layout in enumerate(layouts)
+        if share or i < extra
+    }
     for notice in session_notices:
         layout = load_layout_config(data_cfg.templates_dir / notice.template_id)
         assert notice.page_count == layout.pages

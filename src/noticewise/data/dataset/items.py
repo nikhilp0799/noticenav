@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
@@ -18,7 +18,7 @@ from typing import Any, Final
 import numpy as np
 from PIL import Image
 
-from noticewise.data.dataset.config import DatasetConfig, SplitSettings
+from noticewise.data.dataset.config import DatasetConfig, HeldOutSplit, SplitSettings
 from noticewise.data.dataset.schema import ImageRef, Item, ItemField
 from noticewise.data.dataset.splits import assign_item, assign_notice
 from noticewise.data.dataset.tiers import label_tier, max_errors
@@ -82,8 +82,13 @@ def content_sha256(notice: Notice) -> str:
 
 
 def source_runs(cfg: DatasetConfig) -> list[Path]:
-    """Every 2A run that supplies clean items: the synthetic runs, then each printset's."""
-    return [*cfg.sources.synthetic_runs, *(p / NOTICES_DIR for p in cfg.sources.printsets)]
+    """Every 2A run that supplies clean items: the synthetic runs, each printset's, then the
+    held-out runs."""
+    return [
+        *cfg.sources.synthetic_runs,
+        *(p / NOTICES_DIR for p in cfg.sources.printsets),
+        *cfg.sources.held_out_runs,
+    ]
 
 
 def load_notices(run_dirs: list[Path]) -> dict[str, NoticeSource]:
@@ -172,13 +177,17 @@ def clean_fields(notice: Notice, page: int, dpi: int) -> tuple[ItemField, ...]:
 
 
 def clean_items(
-    notices: dict[str, NoticeSource], settings: SplitSettings, root: Path
+    notices: dict[str, NoticeSource],
+    settings: SplitSettings,
+    root: Path,
+    held_out_runs: Mapping[Path, HeldOutSplit] | None = None,
 ) -> list[Item]:
+    held_out = {p.resolve(): s for p, s in (held_out_runs or {}).items()}
     items = []
     for notice_id in sorted(notices):
         src = notices[notice_id]
         n = src.notice
-        a = assign_notice(notice_id, src.layout, settings)
+        a = assign_notice(notice_id, src.layout, settings, held_out.get(src.run_dir.resolve()))
         for page in range(n.page_count):
             items.append(
                 Item(

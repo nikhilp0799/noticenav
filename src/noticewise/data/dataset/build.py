@@ -67,8 +67,8 @@ DATASET_MANIFEST: Final = "dataset_manifest.json"
 PHOTOS_SUBDIR: Final = "photos"
 IMAGES_SUBDIR: Final = "images"
 PARTIAL_SUFFIX: Final = ".partial"
-OVERLAP_SPLITS: Final = ("val", "test", "test_unseen_layout")
-FLAG_SPLITS: Final = ("test", "test_unseen_layout")
+OVERLAP_SPLITS: Final = ("val", "test", "test_unseen_layout", "test_v2")
+FLAG_SPLITS: Final = ("test", "test_unseen_layout", "test_v2")
 LEGACY_RULES_VERSION: Final = 1  # notices that record no household rules
 
 
@@ -231,7 +231,7 @@ def run_splits(
         )
     except SourceError as exc:
         raise BuildError(str(exc)) from exc
-    items = clean_items(notices, cfg.split, root) + photos.items
+    items = clean_items(notices, cfg.split, root, cfg.sources.held_out_runs) + photos.items
     items.sort(key=lambda i: i.item_id)
     stability = check_stability(
         previous,

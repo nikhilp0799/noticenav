@@ -1,0 +1,7 @@
+description: Three-page renewal letter. Page 1 is the letter with a boxed deadline, the documents and how to send them; page 2 lists the information on file and what happens without a reply; page 3 has hearing rights, the shared boilerplate and a tear-off return slip that repeats the deadline and case number.
+pages: 3
+date_format: abbrev
+phone_format: dash
+ssn_display: none
+inspired_by: G
+staggered_deadlines: false
