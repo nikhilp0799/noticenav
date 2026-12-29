@@ -3,17 +3,22 @@
 # Local only: the remote lives in .dvc/config.local.
 # `dvc repro` rebuilds every stage whose inputs changed.
 #
-# generate ─────────────────────────────┐
+# generate, generate_v2 ────────────────┐
 # printset (frozen) ─► ingest ─► audit ─┴─► splits ─► augment ─► questions
 #   splits ─► eval_simulated ─► eval_val_{ocr_llm,vlm} ─► (freeze) ─► eval_test_{ocr_llm,vlm}
 #   splits ─► speech_script ─► speech_audio ─► speech_val ─► (freeze) ─► speech_test
+#   splits ─► verify_simulated ─► verify_val_{ocr_llm,vlm} ─► (freeze) ─► verify_test_{ocr_llm,vlm}
 #
 # The printset is frozen: it describes paper that is already printed and photographed.
 # Rebuilding it would change its id and cut every photo off from its ground truth.
 
 stages:
+  # The run names its layouts, so a new layout folder never changes it (layouts are assigned
+  # round-robin). Regenerating with this list is byte-identical (checked 2026-12-28).
   generate:
-    cmd: uv run noticewise data generate --n 200 --seed 1 --out data/synthetic/s1-n200 --overwrite
+    cmd: >-
+      uv run noticewise data generate --n 200 --seed 1 --out data/synthetic/s1-n200 --overwrite
+      --layouts layout_a_letter,layout_b_summary_box,layout_c_prefilled_form,layout_d_action_table,layout_e_two_column,layout_f_staggered_table
     deps:
       - configs/data.yaml
       - data/templates
@@ -30,6 +35,29 @@ stages:
       - src/noticewise/data/schema.py
     outs:
       - data/synthetic/s1-n200
+
+  # Step 7's fresh held-out set (decision 6): every notice goes to test_v2 (rule held_out_run).
+  # Generated after the verify config was frozen, with the unseen layout G.
+  generate_v2:
+    cmd: >-
+      uv run noticewise data generate --n 140 --seed 2 --out data/synthetic/s2-n140 --overwrite
+      --layouts layout_a_letter,layout_b_summary_box,layout_c_prefilled_form,layout_d_action_table,layout_e_two_column,layout_f_staggered_table,layout_g_three_page
+    deps:
+      - configs/data.yaml
+      - data/templates
+      - src/noticewise/config.py
+      - src/noticewise/data/config.py
+      - src/noticewise/data/consistency.py
+      - src/noticewise/data/fakes.py
+      - src/noticewise/data/fonts.py
+      - src/noticewise/data/formats.py
+      - src/noticewise/data/generate.py
+      - src/noticewise/data/locate.py
+      - src/noticewise/data/pdfops.py
+      - src/noticewise/data/render.py
+      - src/noticewise/data/schema.py
+    outs:
+      - data/synthetic/s2-n140
 
   printset:
     cmd: uv run noticewise data printset --n 40 --seed 0 --out data/printsets/printset-s0-n40 --overwrite
@@ -79,6 +107,7 @@ stages:
     cmd: uv run noticewise data build-dataset --step splits
     deps:
       - data/synthetic/s1-n200
+      - data/synthetic/s2-n140
       - data/printsets/printset-s0-n40
       - data/photos/curated
       - data/photos/audit
@@ -328,4 +357,128 @@ stages:
       - data/eval/speech_runs/test
     metrics:
       - docs/results/step4_metrics/test.json:
+          cache: false
+
+  # ------------------------------------------------------------------ Step 7: verifier
+  # Plan: docs/plans/step7_page_aware_verifier.md. Extractions come from the shared Step 3
+  # cache with the frozen Step 3 settings; retries and the fallback ablation are cached there
+  # too. Test stages are frozen after their one run, like Step 3's.
+
+  verify_simulated:
+    cmd: uv run noticewise verify build-simulated
+    deps:
+      - data/dataset/splits
+      - src/noticewise/data/dataset/augment.py
+      - src/noticewise/data/dataset/questions.py
+      - src/noticewise/data/photos/simulate.py
+      - src/noticewise/verify/simulated.py
+    params:
+      - configs/verify.yaml:
+          - simulated
+      - configs/dataset.yaml:
+          - augment
+          - questions
+    outs:
+      - data/eval/simulated_test_v2
+
+  verify_val_ocr_llm:
+    cmd: uv run --extra models noticewise verify run --pipeline ocr_llm --split val
+    deps:
+      - data/dataset/splits
+      - data/dataset/questions
+      - data/eval/simulated
+      - src/noticewise/verify
+      - src/noticewise/vision
+      - src/noticewise/evals
+    params:
+      - configs/verify.yaml:
+          - cues
+          - context
+          - retry
+          - selection
+    outs:
+      - data/eval/verify_runs/val/ocr_llm
+    metrics:
+      - docs/results/step7_metrics/val_ocr_llm.json:
+          cache: false
+
+  verify_val_vlm:
+    cmd: uv run --extra models noticewise verify run --pipeline vlm --split val
+    deps:
+      - data/dataset/splits
+      - data/dataset/questions
+      - data/eval/simulated
+      - src/noticewise/verify
+      - src/noticewise/vision
+      - src/noticewise/evals
+    params:
+      - configs/verify.yaml:
+          - cues
+          - context
+          - retry
+          - selection
+    outs:
+      - data/eval/verify_runs/val/vlm
+    metrics:
+      - docs/results/step7_metrics/val_vlm.json:
+          cache: false
+
+  verify_test_ocr_llm:
+    frozen: true
+    cmd:
+      - uv run --extra models noticewise verify run --pipeline ocr_llm --split test_v2
+      - uv run --extra models noticewise verify run --pipeline ocr_llm --split test
+      - uv run --extra models noticewise verify run --pipeline ocr_llm --split unseen
+    deps:
+      - data/dataset/splits
+      - data/dataset/questions
+      - data/eval/simulated
+      - data/eval/simulated_test_v2
+      - src/noticewise/verify
+      - src/noticewise/vision
+      - src/noticewise/evals
+    params:
+      - configs/verify.yaml:
+          - frozen
+          - ablations
+    outs:
+      - data/eval/verify_runs/test_v2/ocr_llm
+      - data/eval/verify_runs/test/ocr_llm
+      - data/eval/verify_runs/test_unseen_layout/ocr_llm
+    metrics:
+      - docs/results/step7_metrics/test_v2_ocr_llm.json:
+          cache: false
+      - docs/results/step7_metrics/test_ocr_llm.json:
+          cache: false
+      - docs/results/step7_metrics/test_unseen_layout_ocr_llm.json:
+          cache: false
+
+  verify_test_vlm:
+    frozen: true
+    cmd:
+      - uv run --extra models noticewise verify run --pipeline vlm --split test_v2
+      - uv run --extra models noticewise verify run --pipeline vlm --split test
+      - uv run --extra models noticewise verify run --pipeline vlm --split unseen
+    deps:
+      - data/dataset/splits
+      - data/dataset/questions
+      - data/eval/simulated
+      - data/eval/simulated_test_v2
+      - src/noticewise/verify
+      - src/noticewise/vision
+      - src/noticewise/evals
+    params:
+      - configs/verify.yaml:
+          - frozen
+          - ablations
+    outs:
+      - data/eval/verify_runs/test_v2/vlm
+      - data/eval/verify_runs/test/vlm
+      - data/eval/verify_runs/test_unseen_layout/vlm
+    metrics:
+      - docs/results/step7_metrics/test_v2_vlm.json:
+          cache: false
+      - docs/results/step7_metrics/test_vlm.json:
+          cache: false
+      - docs/results/step7_metrics/test_unseen_layout_vlm.json:
           cache: false

@@ -96,6 +96,33 @@ the evidence boxes, and the distractors for that question.
 | test_unseen_layout | 39 | 78 | 0 | 5 | 417 / 330 |
 | calibration | — | 0 | 0 | 8 | 48 / 38 (never used for training or scoring) |
 
+**test_v2 (Step 7, added 2026-12-29).** A fresh held-out set for the Step 7 verifier
+([plan](plans/step7_page_aware_verifier.md), decision 6):
+- **Notices:** a new 2A run, `data/synthetic/s2-n140`: seed 2, 140 notices, 20 per layout A
+  to G, household rules version 2. Seeds 0 and 1 are used elsewhere, so every notice id is
+  new.
+- **Split:** every notice goes to `test_v2` by the rule `held_out_run`, outside the hash rule
+  (`sources.held_out_runs` in `configs/dataset.yaml`). No existing item moved, and the 12,181
+  earlier questions are byte-identical after the rebuild. `split.version` stays 1.
+- **Layout G** (`layout_g_three_page`) is the first three-page layout: the letter with the
+  response deadline and its type, the information on file, then hearing rights and a
+  tear-off return slip that restates the response deadline and the case number. It was
+  written by a separate agent after the verifier was frozen, from a short brief, in its own
+  words. The leakage check fails if it appears outside `test_v2`
+  (`split.held_out_run_layouts`).
+- **Size:** 280 clean pages with 1,417 answerable and 1,257 insufficient-evidence
+  questions; 280 simulated photos (one per page, evaluation only, in
+  `data/eval/simulated_test_v2`) with 2,672 questions, 1,363 answerable. No real photos:
+  they would need a new print and shoot (follow-up 34).
+- **Value overlap with train** (share of answerable test_v2 answers that also answer a train
+  question), as in 2C: case number, income on file and SSN 0 %; earliest item deadline 5 %;
+  income limit 5.7 %; item deadline 12.3 %; response deadline 13.8 %; premium 20.7 %;
+  hearing deadline 25 %; office phone 44.6 % and requested documents 60 % (flagged, as in the
+  other test splits: phones and document wordings repeat by construction).
+- **Used once** by the Step 7 test campaign (2026-12-28 to 12-29), each pipeline run once:
+  [results/step7_page_aware_verifier.md](results/step7_page_aware_verifier.md). Anything
+  tuned on what it showed needs a new held-out run to be measured (follow-ups 37 and 38).
+
 **Real photos are thin.** There are 27 accepted photos, all in one condition,
 `flat_indoor_warm`, of 15 notices:
 - the in-distribution test split has **2**;

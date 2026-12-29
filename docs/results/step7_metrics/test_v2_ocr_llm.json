@@ -1,0 +1,977 @@
+{
+  "ablation-conservative_type": {
+    "role": "ablation:conservative_type",
+    "v2_e/clean/all": {
+      "baseline": {
+        "accuracy": 0.8531,
+        "confidently_wrong": 0.025,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.075,
+        "wrong_deadlines_stated_count": 3
+      },
+      "verified": {
+        "accuracy": 0.7995,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/clean/single": {
+      "baseline": {
+        "accuracy": 0.7925,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.175,
+        "wrong_deadlines_stated_count": 14
+      },
+      "verified": {
+        "accuracy": 0.7396,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7176,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.2,
+        "wrong_deadlines_stated_count": 8
+      },
+      "verified": {
+        "accuracy": 0.6433,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/simulated/single": {
+      "baseline": {
+        "accuracy": 0.6806,
+        "confidently_wrong": 0.2,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.2375,
+        "wrong_deadlines_stated_count": 19
+      },
+      "verified": {
+        "accuracy": 0.5885,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/clean/all": {
+      "baseline": {
+        "accuracy": 0.95,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      },
+      "verified": {
+        "accuracy": 0.825,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/clean/single": {
+      "baseline": {
+        "accuracy": 0.8727,
+        "confidently_wrong": 0.1667,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.1667,
+        "wrong_deadlines_stated_count": 20
+      },
+      "verified": {
+        "accuracy": 0.8682,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7987,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.125,
+        "wrong_deadlines_stated_count": 5
+      },
+      "verified": {
+        "accuracy": 0.6688,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7073,
+        "confidently_wrong": 0.0833,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0833,
+        "wrong_deadlines_stated_count": 10
+      },
+      "verified": {
+        "accuracy": 0.6195,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/clean/all": {
+      "baseline": {
+        "accuracy": 0.9218,
+        "confidently_wrong": 0.0542,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0578,
+        "wrong_deadlines_stated_count": 16
+      },
+      "verified": {
+        "accuracy": 0.9549,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/clean/single": {
+      "baseline": {
+        "accuracy": 0.8995,
+        "confidently_wrong": 0.0778,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0798,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.9595,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7601,
+        "confidently_wrong": 0.1191,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.148,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.7967,
+        "confidently_wrong": 0.0036,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0036,
+        "wrong_deadlines_stated_count": 1
+      }
+    },
+    "v2_seen/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7444,
+        "confidently_wrong": 0.1128,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.1284,
+        "wrong_deadlines_stated_count": 66
+      },
+      "verified": {
+        "accuracy": 0.789,
+        "confidently_wrong": 0.0019,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0019,
+        "wrong_deadlines_stated_count": 1
+      }
+    }
+  },
+  "ablation-no_retry": {
+    "role": "ablation:no_retry",
+    "v2_e/clean/all": {
+      "baseline": {
+        "accuracy": 0.8531,
+        "confidently_wrong": 0.025,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.075,
+        "wrong_deadlines_stated_count": 3
+      },
+      "verified": {
+        "accuracy": 0.7995,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/clean/single": {
+      "baseline": {
+        "accuracy": 0.7925,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.175,
+        "wrong_deadlines_stated_count": 14
+      },
+      "verified": {
+        "accuracy": 0.7396,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7176,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.2,
+        "wrong_deadlines_stated_count": 8
+      },
+      "verified": {
+        "accuracy": 0.6433,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/simulated/single": {
+      "baseline": {
+        "accuracy": 0.6806,
+        "confidently_wrong": 0.2,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.2375,
+        "wrong_deadlines_stated_count": 19
+      },
+      "verified": {
+        "accuracy": 0.5781,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/clean/all": {
+      "baseline": {
+        "accuracy": 0.95,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      },
+      "verified": {
+        "accuracy": 0.75,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/clean/single": {
+      "baseline": {
+        "accuracy": 0.8727,
+        "confidently_wrong": 0.1667,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.1667,
+        "wrong_deadlines_stated_count": 20
+      },
+      "verified": {
+        "accuracy": 0.8136,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7987,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.125,
+        "wrong_deadlines_stated_count": 5
+      },
+      "verified": {
+        "accuracy": 0.6494,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7073,
+        "confidently_wrong": 0.0833,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0833,
+        "wrong_deadlines_stated_count": 10
+      },
+      "verified": {
+        "accuracy": 0.6049,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/clean/all": {
+      "baseline": {
+        "accuracy": 0.9218,
+        "confidently_wrong": 0.0542,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0578,
+        "wrong_deadlines_stated_count": 16
+      },
+      "verified": {
+        "accuracy": 0.9505,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/clean/single": {
+      "baseline": {
+        "accuracy": 0.8995,
+        "confidently_wrong": 0.0778,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0798,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.9544,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7601,
+        "confidently_wrong": 0.1191,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.148,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.7842,
+        "confidently_wrong": 0.0036,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0036,
+        "wrong_deadlines_stated_count": 1
+      }
+    },
+    "v2_seen/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7444,
+        "confidently_wrong": 0.1128,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.1284,
+        "wrong_deadlines_stated_count": 66
+      },
+      "verified": {
+        "accuracy": 0.7765,
+        "confidently_wrong": 0.0019,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0019,
+        "wrong_deadlines_stated_count": 1
+      }
+    }
+  },
+  "ablation-oracle_roles": {
+    "role": "ablation:oracle_roles",
+    "v2_e/clean/all": {
+      "baseline": {
+        "accuracy": 0.8531,
+        "confidently_wrong": 0.025,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.075,
+        "wrong_deadlines_stated_count": 3
+      },
+      "verified": {
+        "accuracy": 0.7995,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/clean/single": {
+      "baseline": {
+        "accuracy": 0.7925,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.175,
+        "wrong_deadlines_stated_count": 14
+      },
+      "verified": {
+        "accuracy": 0.8396,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7176,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.2,
+        "wrong_deadlines_stated_count": 8
+      },
+      "verified": {
+        "accuracy": 0.6624,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/simulated/single": {
+      "baseline": {
+        "accuracy": 0.6806,
+        "confidently_wrong": 0.2,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.2375,
+        "wrong_deadlines_stated_count": 19
+      },
+      "verified": {
+        "accuracy": 0.6719,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/clean/all": {
+      "baseline": {
+        "accuracy": 0.95,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      },
+      "verified": {
+        "accuracy": 0.875,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/clean/single": {
+      "baseline": {
+        "accuracy": 0.8727,
+        "confidently_wrong": 0.1667,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.1667,
+        "wrong_deadlines_stated_count": 20
+      },
+      "verified": {
+        "accuracy": 0.9636,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7987,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.125,
+        "wrong_deadlines_stated_count": 5
+      },
+      "verified": {
+        "accuracy": 0.7727,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7073,
+        "confidently_wrong": 0.0833,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0833,
+        "wrong_deadlines_stated_count": 10
+      },
+      "verified": {
+        "accuracy": 0.7366,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/clean/all": {
+      "baseline": {
+        "accuracy": 0.9218,
+        "confidently_wrong": 0.0542,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0578,
+        "wrong_deadlines_stated_count": 16
+      },
+      "verified": {
+        "accuracy": 0.9561,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/clean/single": {
+      "baseline": {
+        "accuracy": 0.8995,
+        "confidently_wrong": 0.0778,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0798,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.9605,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7601,
+        "confidently_wrong": 0.1191,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.148,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.815,
+        "confidently_wrong": 0.0036,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0036,
+        "wrong_deadlines_stated_count": 1
+      }
+    },
+    "v2_seen/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7444,
+        "confidently_wrong": 0.1128,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.1284,
+        "wrong_deadlines_stated_count": 66
+      },
+      "verified": {
+        "accuracy": 0.8076,
+        "confidently_wrong": 0.0019,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0019,
+        "wrong_deadlines_stated_count": 1
+      }
+    }
+  },
+  "ablation-text_fallback": {
+    "role": "ablation:text_fallback",
+    "v2_e/clean/all": {
+      "baseline": {
+        "accuracy": 0.8531,
+        "confidently_wrong": 0.025,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.075,
+        "wrong_deadlines_stated_count": 3
+      },
+      "verified": {
+        "accuracy": 0.8307,
+        "confidently_wrong": 0.225,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.225,
+        "wrong_deadlines_stated_count": 9
+      }
+    },
+    "v2_e/clean/single": {
+      "baseline": {
+        "accuracy": 0.7925,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.175,
+        "wrong_deadlines_stated_count": 14
+      },
+      "verified": {
+        "accuracy": 0.7646,
+        "confidently_wrong": 0.1125,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.1125,
+        "wrong_deadlines_stated_count": 9
+      }
+    },
+    "v2_e/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7176,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.2,
+        "wrong_deadlines_stated_count": 8
+      },
+      "verified": {
+        "accuracy": 0.6561,
+        "confidently_wrong": 0.2,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.2,
+        "wrong_deadlines_stated_count": 8
+      }
+    },
+    "v2_e/simulated/single": {
+      "baseline": {
+        "accuracy": 0.6806,
+        "confidently_wrong": 0.2,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.2375,
+        "wrong_deadlines_stated_count": 19
+      },
+      "verified": {
+        "accuracy": 0.599,
+        "confidently_wrong": 0.1,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.1,
+        "wrong_deadlines_stated_count": 8
+      }
+    },
+    "v2_g/clean/all": {
+      "baseline": {
+        "accuracy": 0.95,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      },
+      "verified": {
+        "accuracy": 0.875,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/clean/single": {
+      "baseline": {
+        "accuracy": 0.8727,
+        "confidently_wrong": 0.1667,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.1667,
+        "wrong_deadlines_stated_count": 20
+      },
+      "verified": {
+        "accuracy": 0.9591,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7987,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.125,
+        "wrong_deadlines_stated_count": 5
+      },
+      "verified": {
+        "accuracy": 0.7338,
+        "confidently_wrong": 0.05,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.05,
+        "wrong_deadlines_stated_count": 2
+      }
+    },
+    "v2_g/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7073,
+        "confidently_wrong": 0.0833,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0833,
+        "wrong_deadlines_stated_count": 10
+      },
+      "verified": {
+        "accuracy": 0.6829,
+        "confidently_wrong": 0.0167,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0167,
+        "wrong_deadlines_stated_count": 2
+      }
+    },
+    "v2_seen/clean/all": {
+      "baseline": {
+        "accuracy": 0.9218,
+        "confidently_wrong": 0.0542,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0578,
+        "wrong_deadlines_stated_count": 16
+      },
+      "verified": {
+        "accuracy": 0.9549,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/clean/single": {
+      "baseline": {
+        "accuracy": 0.8995,
+        "confidently_wrong": 0.0778,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0798,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.9595,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7601,
+        "confidently_wrong": 0.1191,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.148,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.8036,
+        "confidently_wrong": 0.0072,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0108,
+        "wrong_deadlines_stated_count": 3
+      }
+    },
+    "v2_seen/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7444,
+        "confidently_wrong": 0.1128,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.1284,
+        "wrong_deadlines_stated_count": 66
+      },
+      "verified": {
+        "accuracy": 0.7952,
+        "confidently_wrong": 0.0039,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0058,
+        "wrong_deadlines_stated_count": 3
+      }
+    }
+  },
+  "main-trace_exact": {
+    "role": "main",
+    "v2_e/clean/all": {
+      "baseline": {
+        "accuracy": 0.8531,
+        "confidently_wrong": 0.025,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.075,
+        "wrong_deadlines_stated_count": 3
+      },
+      "verified": {
+        "accuracy": 0.7995,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/clean/single": {
+      "baseline": {
+        "accuracy": 0.7925,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.175,
+        "wrong_deadlines_stated_count": 14
+      },
+      "verified": {
+        "accuracy": 0.7396,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7176,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.2,
+        "wrong_deadlines_stated_count": 8
+      },
+      "verified": {
+        "accuracy": 0.6433,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_e/simulated/single": {
+      "baseline": {
+        "accuracy": 0.6806,
+        "confidently_wrong": 0.2,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.2375,
+        "wrong_deadlines_stated_count": 19
+      },
+      "verified": {
+        "accuracy": 0.5885,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 80,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/clean/all": {
+      "baseline": {
+        "accuracy": 0.95,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      },
+      "verified": {
+        "accuracy": 0.825,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/clean/single": {
+      "baseline": {
+        "accuracy": 0.8727,
+        "confidently_wrong": 0.1667,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.1667,
+        "wrong_deadlines_stated_count": 20
+      },
+      "verified": {
+        "accuracy": 0.8682,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7987,
+        "confidently_wrong": 0.125,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.125,
+        "wrong_deadlines_stated_count": 5
+      },
+      "verified": {
+        "accuracy": 0.6688,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 40,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_g/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7073,
+        "confidently_wrong": 0.0833,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0833,
+        "wrong_deadlines_stated_count": 10
+      },
+      "verified": {
+        "accuracy": 0.6195,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 120,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/clean/all": {
+      "baseline": {
+        "accuracy": 0.9218,
+        "confidently_wrong": 0.0542,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0578,
+        "wrong_deadlines_stated_count": 16
+      },
+      "verified": {
+        "accuracy": 0.9549,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/clean/single": {
+      "baseline": {
+        "accuracy": 0.8995,
+        "confidently_wrong": 0.0778,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0798,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.9595,
+        "confidently_wrong": 0.0,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0,
+        "wrong_deadlines_stated_count": 0
+      }
+    },
+    "v2_seen/simulated/all": {
+      "baseline": {
+        "accuracy": 0.7601,
+        "confidently_wrong": 0.1191,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.148,
+        "wrong_deadlines_stated_count": 41
+      },
+      "verified": {
+        "accuracy": 0.7967,
+        "confidently_wrong": 0.0036,
+        "deadline_questions": 277,
+        "wrong_deadlines_stated": 0.0036,
+        "wrong_deadlines_stated_count": 1
+      }
+    },
+    "v2_seen/simulated/single": {
+      "baseline": {
+        "accuracy": 0.7444,
+        "confidently_wrong": 0.1128,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.1284,
+        "wrong_deadlines_stated_count": 66
+      },
+      "verified": {
+        "accuracy": 0.789,
+        "confidently_wrong": 0.0019,
+        "deadline_questions": 514,
+        "wrong_deadlines_stated": 0.0019,
+        "wrong_deadlines_stated_count": 1
+      }
+    }
+  }
+}

@@ -8,18 +8,19 @@ Built to mirror the full working stack of an AI engineer: *data → vision → s
 
 ---
 
-## Current build status (updated 2026-12-22)
+## Current build status (updated 2026-12-29)
 
 **This README doubles as the build plan.** It explains *why* each step matters and what "done" looks like. Each step section is tagged with its real status, and every result reported here will be a measured number from a real run — including the ones that come out badly.
 
 | Status | Steps |
 |---|---|
 | **Done** | 0 (environment), 3 (document vision) |
-| **In progress** | 1 (user research), 2 (dataset: 2A generator, 2B photo pipeline and 2C splits, augmentation, questions and DVC built; shoot of 59 photos ingested, 27 accepted and 32 used for values only; audio not started), 4 (speech: built, model runs wait for a go) |
-| **Not started** | 5–15 |
+| **In progress** | 1 (user research), 2 (dataset: 2A generator, 2B photo pipeline and 2C splits, augmentation, questions and DVC built; shoot of 59 photos ingested, 27 accepted and 32 used for values only; audio not started), 4 (speech: built, model runs wait for a go), 7 (page-aware answering and the source verifier built and tested on a fresh test set; injection suite, escalation and the rest of privacy to come) |
+| **Not started** | 5, 6, 8–15 |
 
 **Findings so far** (real results only, the same standard as [eqd-risk-engine](https://github.com/nikhilp0799/eqd-risk-engine): honest numbers, wrong first guesses kept on the record next to their corrections):
 - **Step 3:** two small local document readers both miss the 2 % target for wrong deadlines stated: 13.1 % (OCR + text model) and 11.2 % (vision-language model) on clean test pages. Most of those errors are a correct date taken from the wrong place, usually another page's question answered from this page, not a misread. Details in the Step 3 section.
+- **Step 7:** answering from every page provided and checking each value against the printed page (its role and deadline type) brings wrong deadlines stated from 243 to 2 (A) and from 205 to 0 (B) of 2,142 deadline questions on 140 fresh notices, including a layout written after the settings were frozen. The cost is abstention: on layouts the label table never saw, and on photos for the vision model, many correct answers are held back (B on layout E photos: 71.0 % → 43.8 % accuracy). A text model asked to fill in unknown roles brings the errors back. Details in the Step 7 section.
 
 ---
 
@@ -451,9 +452,15 @@ The assistant explains what a notice means using the program's own published rul
 
 ## Step 7 — Verifier, safety and privacy
 
-**Status: not started.**
+**Status: in progress.** The page-aware answering and the source verifier are built and tested (2026-12-29). Plan: [docs/plans/step7_page_aware_verifier.md](docs/plans/step7_page_aware_verifier.md). Results: [docs/results/step7_page_aware_verifier.md](docs/results/step7_page_aware_verifier.md). The injection suite, the escalation policy and the rest of the privacy controls are still to build ([follow-ups 32 and 33](docs/followups.md)).
 
-- **Grounding verifier.** Every date, amount and case number in an answer must match an extracted field with a bounding box. Unsupported figures get one corrective retry, then the answer is blocked and the user is asked for a better photo or escalated. (Grown from EQD's fact-checker, extended across modalities.)
+**Measured so far** (settings frozen on val before the fresh test set existed; each test run once):
+- On `test_v2`, 140 fresh notices including a new three-page layout written after the freeze, wrong deadlines stated fall from 243 to 2 of 2,142 deadline questions for A and from 205 to 0 for B. On Step 3's old test sets both pipelines go to 0 in every row.
+- On seen layouts it is also more accurate (clean single pages: A 90.0 % → 96.0 %, B 87.0 % → 93.5 %). On layouts the cue table never saw, safety comes from abstaining: B on layout E photos falls from 71.0 % to 43.8 % accuracy. On photos, B's correct answers are often rejected because the verifier checks them against Tesseract's text.
+- The 2 remaining errors are one letter: the model gave the first item's due date for "which comes first", and the verifier checks where a value came from, not comparisons between values ([follow-up 37](docs/followups.md)).
+- Letting a text model name the role when the cue table cannot (an ablation) brings the error back: 9 of 40 layout E letters with a wrong deadline.
+
+- **Grounding verifier.** Every date, amount and case number in an answer must match an extracted field with a bounding box. Unsupported figures get one corrective retry, then the answer is blocked and the user is asked for a better photo or escalated. (Grown from EQD's fact-checker, extended across modalities.) Built as the source verifier: values are traced to the page's OCR text and must sit next to label words of the asked-for role.
 - **Prompt injection from documents.** A letter is untrusted input: text printed on a page must never become an instruction. A dedicated test suite of adversarial printed documents.
 - **Escalation policy.** Ambiguous, high-stakes or unreadable cases go to a human, with consent.
 - **Privacy: the letter rule.** It applies to every letter a person gives noticewise, in the app, a demo or the pilot:
@@ -471,7 +478,7 @@ The assistant explains what a notice means using the program's own published rul
   - **Tested.** Canary letters and requests go through every path that touches letter content, on success and on failure, and the build fails if any of them shows up in logs, error output or error replies. The first of these tests exist (`tests/test_letter_privacy.py`, `web/landing/tests/unit/privacy.test.ts`); deletion after the result and the save choice get theirs when the app path exists ([follow-up 30](docs/followups.md)).
 - **No autonomous submission.** Drafts only; the person sends.
 
-**Acceptance:** zero confidently wrong deadlines on the test set; injection suite results reported; privacy controls covered by tests, including the letter rule's canary tests on every path that handles a letter.
+**Acceptance:** zero confidently wrong deadlines on the test set (met on Step 3's test sets by both pipelines; on `test_v2`, met by B, and A has one letter, see above); injection suite results reported; privacy controls covered by tests, including the letter rule's canary tests on every path that handles a letter.
 
 ---
 

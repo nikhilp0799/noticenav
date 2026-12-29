@@ -1,6 +1,10 @@
 # Step 7 (core) — Page-aware answering and the source verifier (plan)
 
-- **Status:** draft 2026-12-23, waiting for your review. No code is written yet.
+- **Status:** accepted and built 2026-12-28 to 12-29 (your go, which also counted as the go
+  for the run budget, decision 11); test campaign run 2026-12-28 22:07 to 12-29 14:31 EST.
+  Results: [results/step7_page_aware_verifier.md](../results/step7_page_aware_verifier.md).
+  What changed while building is in "As built" just below. The run took 16.4 h, not the
+  7 h budgeted (see the results' "Run time").
 - **Goal:** stop the models from stating a date that belongs to another role. Two changes,
   measured against the frozen Step 3 baselines on fresh data:
   1. **Page-aware answering.** A letter is answered from every page the person provides.
@@ -229,6 +233,58 @@ Clinics keep paper folders, so the proof has to print.
 - **Signing.** A signature over the receipt's content, checkable against a published key,
   would show that a printed receipt was not edited. It adds key management, so it is
   listed but not planned.
+
+## As built (2026-12-29)
+
+What differs from the draft below, and why. Each point is in the code and the tests.
+
+1. **No change to `src/noticewise/vision`.** `OcrLlmExtractor.page_text` was already public
+   and reads the cached OCR, so the planned accessor was not needed. The Step 3 val stages are
+   still stale in DVC, because test_v2 adds items to the dataset's splits and questions.
+2. **"The same Tesseract block" is geometric.** The cached OCR records no block numbers, and
+   adding them would change the OCR cache key and so pipeline A's frozen input. The context
+   of a value is therefore: the words before it on its line (cut at an earlier value of the
+   same kind), the nearest other line on the same visual row to its left (Tesseract splits
+   some table rows into a label line and a value line), and up to two lines above that
+   overlap it horizontally. A line holding a value of the same kind straight above is a row
+   of the same table column and is passed over, so a column header still counts.
+3. **Column headers resolve per page.** Layouts D and F print a column of dates under the same
+   header words ("Postmark by"); in D every date is the response deadline, in F each item has
+   its own. A date under such a header is a response deadline when every such date on the
+   page is the same date, else an item deadline.
+4. **Deadline-type cues belong to deadline occurrences.** A page-wide search would read
+   layout A's hearing sentence ("we must receive your request by") as a received-by cue. The
+   type comes from the supporting occurrence's own words (including the rest of its line),
+   then from the page's other response- or item-deadline occurrences, never from the words of
+   another role.
+5. **The cue table took two rounds on train pages only** (2026-12-28). The first draft gave
+   99.4 % of deadline roles and 98.6 % of deadline types right on train. After the geometric
+   fixes and two phrases ("coverage ends on this date", "help in other languages"), train
+   gave 100 % of deadline roles, 100 % of deadline types and 97.4 % of all values right
+   (2.6 % unknown, 0.03 % wrong). Val and test_v2 are reported, never tuned on. Layout E's
+   wording was never added; I had read it in the Step 3 report.
+6. **Retries are for single-field questions:** the response and hearing deadlines, the three
+   amounts, the case number and the office phone. Item deadlines, the earliest item deadline,
+   requested documents and the SSN have no one field to ask for; a rejection there abstains.
+7. **Requested documents trace as whole words.** A first version accepted a model's "N/A",
+   because "n a" occurs inside "discriminatio**n a**nd". Short fragments must now match
+   exactly, longer ones at least 0.85 similar.
+8. **Selection** pools clean pages and simulated photos, single-page and all-pages letters.
+   The cost criterion has no value (the verifier adds no input tokens), so a tie goes to the
+   declared order: exact first.
+9. **The freeze hashes `src/noticewise/verify` except `report.py`,** which never decides a
+   result, plus the hand-written parts of `configs/verify.yaml` and `configs/eval.yaml` and the
+   Step 3 scorer files.
+10. **Ablations may make retry calls.** Oracle roles and the conservative type reject
+    different answers than the main run, so they need retries the main run did not make. They
+    run with retries, so each ablation differs from the main run in one thing only, and their
+    model calls are reported.
+11. **The old Step 3 test sets run in the same DVC stages as test_v2**
+    (`verify_test_{ocr_llm,vlm}`), main setting only, labelled seen during design. Each first
+    checks that the single-page baseline reproduces Step 3's rows exactly, after applying
+    Step 3's frozen tau to them (Step 3 stores its rows before the policy).
+12. **Layout G's folder name is `layout_g_three_page`.** It is named in `configs/dataset.yaml`
+    (`split.held_out_run_layouts`), so the leakage check fails if it appears outside test_v2.
 
 ## Decisions to review
 
@@ -618,22 +674,25 @@ Tesseract OCR of the `test_v2` pages runs inside A's extraction and is reused fo
 
 ## Done when
 
-- [ ] On the old test sets, the per-page baseline reproduces the Step 3 headline numbers
-      exactly from the cache.
-- [ ] The cue table is written from train pages only, and its tagging accuracy is reported
-      on train and val.
-- [ ] The verify config was frozen on val, before layout G existed and before `test_v2`
-      was generated.
-- [ ] Both pipelines ran once on `test_v2`. The ledger shows one finished run per
-      pipeline, or documented reruns.
-- [ ] The report gives baseline against verified per pipeline, source, set and page set,
+All met on 2026-12-29, except where noted.
+
+- [x] On the old test sets, the per-page baseline reproduces the Step 3 headline numbers
+      exactly from the cache. (1,523 of 1,523 and 1,503 of 1,503 questions, both
+      pipelines; checked inside each run.)
+- [x] The cue table is written from train pages only, and its tagging accuracy is reported
+      on train and val. (And on `test_v2` after both runs.)
+- [x] The verify config was frozen on val, before layout G existed and before `test_v2`
+      was generated. (2026-12-29 02:42 UTC.)
+- [x] Both pipelines ran once on `test_v2`. The ledger shows one finished run per
+      pipeline, or documented reruns. (One each, no reruns.)
+- [x] The report gives baseline against verified per pipeline, source, set and page set,
       never pooled; plus the ablations, the failures with crops, and the old test sets
       labelled "seen during design".
-- [ ] The Step 3 frozen config, scorer and test stages are unchanged: `require_frozen`
+- [x] The Step 3 frozen config, scorer and test stages are unchanged: `require_frozen`
       still passes, and the `eval_test_*` stages are still frozen.
-- [ ] The letter rule's canary test covers `verify/`. Nothing of a letter reaches logs or
+- [x] The letter rule's canary test covers `verify/`. Nothing of a letter reaches logs or
       error reports.
-- [ ] `make check` is green with no loosened gates; README, data card and follow-ups are
+- [x] `make check` is green with no loosened gates; README, data card and follow-ups are
       updated with measured numbers.
 
 ## Risks

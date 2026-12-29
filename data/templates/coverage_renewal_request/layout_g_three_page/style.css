@@ -1,0 +1,98 @@
+/* Three-page renewal letter with a tear-off return slip. */
+@page { size: letter; margin: 0.5in 0.7in 0.55in; }
+
+html { font-family: "NW Sans"; font-size: 9.6pt; line-height: 1.32; color: #1a1a1a; }
+p { margin: 0 0 5pt; }
+h1 { font-size: 13pt; color: #0f4c4f; margin: 4pt 0 6pt; }
+h2 { font-size: 10.5pt; color: #0f4c4f; margin: 9pt 0 3pt; padding-bottom: 1pt;
+     border-bottom: 0.5pt solid #9bb8b9; }
+table { border-collapse: collapse; }
+.pg, .nobr { white-space: nowrap; }
+/* Pages 1 and 3 fill the sheet so the footer and the return slip sit at the bottom. */
+.full { height: 9.9in; position: relative; }
+.bottom { position: absolute; left: 0; right: 0; bottom: 0; }
+
+/* Page 1 masthead */
+.masthead { border-top: 4pt solid #0f4c4f; padding-top: 6pt; }
+.mast { width: 100%; }
+.mast td { vertical-align: top; }
+.mono-cell { width: 40pt; }
+.mono { width: 32pt; height: 32pt; background: #0f4c4f; color: #fff; font-weight: bold;
+        font-size: 12pt; text-align: center; line-height: 32pt; }
+.agency { font-family: "NW Serif"; font-weight: bold; font-size: 14pt; color: #0f4c4f; }
+.unit { font-size: 9pt; color: #444; margin-top: 1pt; }
+.return-addr { text-align: right; font-size: 8.3pt; color: #333; line-height: 1.3; width: 2.3in; }
+
+.opening { width: 100%; margin: 16pt 0 10pt; }
+.opening td { vertical-align: top; }
+.to { line-height: 1.38; font-size: 10pt; }
+.to-name { font-weight: bold; }
+.facts-cell { width: 2.45in; }
+.facts { width: 100%; font-size: 8.8pt; border: 0.75pt solid #9bb8b9; }
+.facts th { text-align: left; font-weight: normal; color: #4a6667; padding: 2pt 6pt;
+            background: #eef4f4; width: 1%; white-space: nowrap; }
+.facts td { padding: 2pt 6pt; font-weight: bold; border-left: 0.5pt solid #c9dbdc; }
+.facts tr + tr th, .facts tr + tr td { border-top: 0.5pt solid #c9dbdc; }
+
+.subject { font-family: "NW Serif"; font-weight: bold; font-size: 12pt; margin: 2pt 0 7pt; }
+
+.due { border-left: 5pt solid #b5541b; background: #fbf1ea; padding: 6pt 10pt 6pt 10pt;
+       margin: 0 0 9pt; }
+.due-kicker { font-size: 7.8pt; font-weight: bold; letter-spacing: 0.8pt; color: #b5541b;
+              text-transform: uppercase; }
+.due-line { font-size: 12pt; font-weight: bold; margin: 1pt 0 2pt; }
+.due-note { font-size: 8.8pt; color: #333; }
+
+.needed { margin: 3pt 0 4pt; padding-left: 18pt; }
+.needed li { margin-bottom: 2pt; font-weight: bold; }
+.hint { font-size: 8.8pt; color: #333; }
+
+.routes { width: 100%; margin-top: 2pt; font-size: 9.2pt; }
+.routes th { text-align: left; vertical-align: top; white-space: nowrap; color: #0f4c4f;
+             padding: 3pt 10pt 3pt 0; width: 1%; }
+.routes td { padding: 3pt 0; }
+.routes tr + tr th, .routes tr + tr td { border-top: 0.5pt dotted #9bb8b9; }
+
+.foot1 { border-top: 1pt solid #0f4c4f; padding-top: 5pt; font-size: 8.6pt;
+         display: flex; justify-content: space-between; align-items: flex-start; }
+.foot-help { padding-right: 14pt; }
+
+/* Pages 2 and 3 */
+.runner { display: flex; justify-content: space-between; font-size: 8.5pt; color: #0f4c4f;
+          border-bottom: 2pt solid #0f4c4f; padding-bottom: 3pt; margin-bottom: 10pt; }
+
+.onfile { width: 100%; margin: 4pt 0 6pt; font-size: 10pt; }
+.onfile th, .onfile td { padding: 4pt 8pt; border-bottom: 0.5pt solid #c9dbdc; text-align: left; }
+.onfile-head th { background: #0f4c4f; color: #fff; font-size: 8.8pt; }
+.onfile tr:nth-child(odd) td { background: #f3f7f7; }
+.onfile .num { text-align: right; white-space: nowrap; width: 1.6in; }
+.onfile td.num { font-weight: bold; }
+
+.checks { margin: 2pt 0 5pt; padding-left: 16pt; }
+.checks li { margin-bottom: 1.5pt; }
+.endnote { border: 1pt solid #b5541b; padding: 6pt 9pt 1pt; margin-bottom: 8pt; }
+.small { font-size: 8.4pt; color: #444; }
+
+/* Boilerplate on page 3 */
+.nw-rights, .nw-nondiscrimination { font-size: 8pt; margin-top: 6pt; }
+.nw-taglines { font-size: 7.2pt; margin-top: 7pt; }
+
+/* Tear-off return slip */
+.cutline { border-top: 1.2pt dashed #555; padding-top: 2pt; font-size: 7pt;
+           color: #555; text-align: center; letter-spacing: 0.4pt; }
+.slip { margin-top: 6pt; border: 1pt solid #333; padding: 6pt 8pt; }
+.slip-top { width: 100%; margin-bottom: 5pt; }
+.slip-title { font-weight: bold; font-size: 11pt; letter-spacing: 1pt; color: #0f4c4f;
+              vertical-align: top; }
+.slip-sub { font-weight: normal; font-size: 7.8pt; letter-spacing: 0; color: #333; }
+.slip-form { text-align: right; font-size: 8pt; color: #444; vertical-align: top; }
+.slip-grid { width: 100%; font-size: 9.2pt; margin-bottom: 5pt; }
+.slip-grid th { text-align: left; font-weight: normal; font-size: 7.8pt; color: #4a6667;
+                padding: 3pt 6pt 3pt 0; white-space: nowrap; width: 1%; }
+.slip-grid td { font-weight: bold; padding: 3pt 12pt 3pt 0; border-bottom: 0.5pt solid #999; }
+.slip-grid td.sign { min-width: 1.6in; }
+.slip-bottom { width: 100%; font-size: 8.3pt; }
+.slip-bottom td { vertical-align: top; }
+.slip-ticks div { margin-bottom: 2pt; }
+.slip-send { width: 2.3in; border-left: 0.5pt solid #999; padding-left: 8pt; }
+.send-label { font-size: 7.5pt; color: #4a6667; text-transform: uppercase; letter-spacing: 0.5pt; }

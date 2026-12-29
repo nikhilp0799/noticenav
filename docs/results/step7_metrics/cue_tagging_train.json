@@ -1,0 +1,206 @@
+{
+  "clean": {
+    "deadline_roles": {
+      "accuracy": 1.0,
+      "n": 332,
+      "unknown": 0.0,
+      "wrong": 0.0
+    },
+    "roles": {
+      "accuracy": 0.9738,
+      "n": 3243,
+      "unknown": 0.0259,
+      "wrong": 0.0003
+    },
+    "roles_by_layout": {
+      "layout_a_letter": {
+        "accuracy": 1.0,
+        "n": 660,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_b_summary_box": {
+        "accuracy": 0.9834,
+        "n": 661,
+        "unknown": 0.0166,
+        "wrong": 0.0
+      },
+      "layout_c_prefilled_form": {
+        "accuracy": 0.9961,
+        "n": 766,
+        "unknown": 0.0039,
+        "wrong": 0.0
+      },
+      "layout_d_action_table": {
+        "accuracy": 0.977,
+        "n": 522,
+        "unknown": 0.023,
+        "wrong": 0.0
+      },
+      "layout_f_staggered_table": {
+        "accuracy": 0.9069,
+        "n": 634,
+        "unknown": 0.0915,
+        "wrong": 0.0016
+      }
+    },
+    "roles_by_truth": {
+      "case_number": {
+        "accuracy": 1.0,
+        "n": 196,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "coverage_end_date": {
+        "accuracy": 1.0,
+        "n": 139,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "date_of_birth": {
+        "accuracy": 1.0,
+        "n": 32,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "form_number": {
+        "accuracy": 0.4394,
+        "n": 66,
+        "unknown": 0.5606,
+        "wrong": 0.0
+      },
+      "hearing_request_deadline": {
+        "accuracy": 1.0,
+        "n": 139,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "item_deadline": {
+        "accuracy": 1.0,
+        "n": 78,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "language_line_phone": {
+        "accuracy": 0.966,
+        "n": 970,
+        "unknown": 0.034,
+        "wrong": 0.0
+      },
+      "monthly_income_limit": {
+        "accuracy": 1.0,
+        "n": 139,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "monthly_income_on_file": {
+        "accuracy": 1.0,
+        "n": 139,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "monthly_premium": {
+        "accuracy": 1.0,
+        "n": 139,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "notice_date": {
+        "accuracy": 1.0,
+        "n": 133,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "office_phone": {
+        "accuracy": 0.9474,
+        "n": 266,
+        "unknown": 0.0526,
+        "wrong": 0.0
+      },
+      "printed_date": {
+        "accuracy": 1.0,
+        "n": 138,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "reference_id": {
+        "accuracy": 0.9928,
+        "n": 139,
+        "unknown": 0.0,
+        "wrong": 0.0072
+      },
+      "response_deadline": {
+        "accuracy": 1.0,
+        "n": 254,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "tty_phone": {
+        "accuracy": 1.0,
+        "n": 276,
+        "unknown": 0.0,
+        "wrong": 0.0
+      }
+    },
+    "top_confusions": [
+      {
+        "n": 37,
+        "tagged": "unknown",
+        "truth": "form_number"
+      },
+      {
+        "n": 33,
+        "tagged": "unknown",
+        "truth": "language_line_phone"
+      },
+      {
+        "n": 14,
+        "tagged": "unknown",
+        "truth": "office_phone"
+      },
+      {
+        "n": 1,
+        "tagged": "form_number",
+        "truth": "reference_id"
+      }
+    ],
+    "type": {
+      "accuracy": 1.0,
+      "n": 139,
+      "unknown": 0.0,
+      "wrong": 0.0
+    },
+    "type_by_layout": {
+      "layout_a_letter": {
+        "accuracy": 1.0,
+        "n": 30,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_b_summary_box": {
+        "accuracy": 1.0,
+        "n": 29,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_c_prefilled_form": {
+        "accuracy": 1.0,
+        "n": 32,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_d_action_table": {
+        "accuracy": 1.0,
+        "n": 23,
+        "unknown": 0.0,
+        "wrong": 0.0
+      },
+      "layout_f_staggered_table": {
+        "accuracy": 1.0,
+        "n": 25,
+        "unknown": 0.0,
+        "wrong": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,152 @@
+# Step 7 (core): page-aware answering and the source verifier.
+# Plan: docs/plans/step7_page_aware_verifier.md. Validated by noticewise.verify.config.
+#
+# Everything above the frozen marker is hand-written and hashed. The block below the marker
+# is written only by `noticewise verify freeze`, after val selection; test runs refuse to
+# start unless it exists and nothing it hashed changed (this part, src/noticewise/verify
+# except report.py, the Step 3 scorer files and the hand-written part of configs/eval.yaml).
+
+version: 1
+
+# Models, the frozen Step 3 settings and tau, the selection rule and the cache come from here.
+eval_config: configs/eval.yaml
+
+paths:
+  simulated: data/eval/simulated_test_v2   # test_v2 simulated photos (evaluation only)
+  runs: data/eval/verify_runs
+  results: docs/results
+
+# The cue table (decision 2). Written from the train layouts only (A-D and F), from their
+# templates and their pages' OCR (2026-12-28). Layout E's wording is never added: its
+# failures motivated the deadline-type check, so adding it would be fitting on test.
+# Phrases are whole words after lower-casing and dropping punctuation; the nearest phrase
+# before a value wins, a longer one on a tie. Only phrases of the value's kind are searched.
+cues:
+  roles:
+    date:
+      response_deadline:
+        - send us these items by
+        - following by
+        - postmarked no later than
+        - mail us these items postmarked by
+        - respond by
+        - mail by
+        - postmarked by
+        - receive them by
+        - get it back by
+        - first deadline is
+      hearing_request_deadline:
+        - fair hearing
+        - ask for a hearing
+        - request by
+        - your request by
+        - ask by
+      coverage_end_date:
+        - coverage could end on
+        - coverage will end on
+        - coverage ends on
+        - coverage ends on this date
+        - last day of coverage
+      notice_date:
+        - date
+        - notice date
+      printed_date:
+        - printed
+        - printed on
+        - prepared
+      date_of_birth:
+        - date of birth
+    money:
+      monthly_income_on_file:
+        - income we have on file
+        - monthly household income
+        - monthly household
+        - household income
+      monthly_income_limit:
+        - income limit
+      monthly_premium:
+        - monthly premium
+        - premium
+    id:
+      case_number:
+        - case
+        - case number
+      reference_id:
+        - letter id
+        - reference
+        - notice number
+        - notice id
+        - form id
+      form_number:
+        - notice
+    phone:
+      office_phone:
+        - call
+        - call us at
+        - contact us
+        - to contact us
+        - questions
+      tty_phone:
+        - tty
+      language_line_phone:
+        - help in other languages
+        - language services are available call
+        - llame al
+        - rele
+        - ligue para
+  # Column headers over a list of due dates (layouts D and F), and the same words right
+  # before a date (layout C).
+  due:
+    - postmark by
+    - must arrive by
+    - receive it by
+  received_by: [receiv, arriv, get it back]
+  postmarked_by: [postmark]
+
+context:
+  lines_above: 2
+  max_gap_lines: 2.5
+  max_walk: 8
+
+retry:
+  max_tokens: 160            # one field and the deadline type
+
+# The only knob chosen on val (decision 8): exact trace after normalisation, or fuzzy (one
+# character edit on a date's or number's digit string, for OCR slips). Tau for the verified
+# system follows by the Step 3 rule, on the winner's val rows.
+selection:
+  stages:
+    - { knob: trace, values: [exact, fuzzy] }
+  sources: [clean, simulated]
+
+# Declared before any test run (decision 8); run once on test_v2.
+ablations: [no_retry, oracle_roles, text_fallback, conservative_type]
+fallback_model: qwen3_4b_2507
+
+simulated:
+  version: 1
+  salt: noticewise-verify-simulated-v1
+  splits: [test_v2]
+
+# test_v2 is reported in these groups, never pooled.
+layout_sets:
+  seen: [layout_a_letter, layout_b_summary_box, layout_c_prefilled_form,
+         layout_d_action_table, layout_f_staggered_table]
+  seen_during_design: [layout_e_two_column]
+  unseen: [layout_g_three_page]
+
+# --- frozen: written by noticewise verify freeze; do not edit by hand ---
+frozen:
+  code_sha256: c50a8f37a041283c690ecaa31f860f0071a1a0de8dcec5bf7759ab6640dabeea
+  config_sha256: b3cfde7c746f929631080385a49436be98d2c1832885ff02cc4e6d9da74adbc5
+  eval_config_sha256: 98178c5161fa82ea2f9cd9b9cfb84315b80c12a4bcb0f5d02ed52ff6e1417e26
+  frozen_at: '2026-12-29T02:42:22+00:00'
+  ocr_llm:
+    tau: 0.0
+    tau_note: val deadline selective risk 0.0000 at tau 0.0 (target 0.02)
+    trace: exact
+  scorer_sha256: 1129a1959bddabc32728a56d0dc0f35b1b4b25ab63a395cf7e8e464824d3fbf3
+  vlm:
+    tau: 0.0
+    tau_note: val deadline selective risk 0.0000 at tau 0.0 (target 0.02)
+    trace: exact

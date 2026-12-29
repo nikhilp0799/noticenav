@@ -1,0 +1,186 @@
+{% extends "_shared/base.html.j2" %}
+{% from "_shared/boilerplate.html.j2" import nondiscrimination, rights, taglines with context %}
+{% block content %}
+{# Page 1: the letter. #}
+<div class="page full">
+  <header class="masthead">
+    <table class="mast">
+      <tr>
+        <td class="mono-cell"><div class="mono">WM</div></td>
+        <td class="mast-text">
+          <div class="agency">{{ agency_name }}</div>
+          <div class="unit">{{ f("office_name") }}</div>
+        </td>
+        <td class="return-addr">
+          {% for k in office_address_lines %}<div>{{ f(k) }}</div>{% endfor %}
+          <div>Phone {{ f("office_phone") }}</div>
+        </td>
+      </tr>
+    </table>
+  </header>
+
+  <table class="opening">
+    <tr>
+      <td class="to">
+        <div class="to-name">{{ f("recipient_name") }}</div>
+        {% for k in address_lines %}<div>{{ f(k) }}</div>{% endfor %}
+      </td>
+      <td class="facts-cell">
+        <table class="facts">
+          <tr><th>Notice date</th><td>{{ f("notice_date") }}</td></tr>
+          <tr><th>Case number</th><td>{{ f("case_number") }}</td></tr>
+          <tr><th>Notice ID</th><td>{{ f("reference_id") }}</td></tr>
+          <tr><th>Form</th><td>{{ f("form_number") }}</td></tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <div class="subject">Renewal review: documents needed to continue your health coverage</div>
+
+  <div class="due">
+    {% if deadline_type == "postmarked_by" %}
+    <div class="due-kicker">Postmark deadline</div>
+    <div class="due-line">Mail your documents no later than {{ f("response_deadline") }}</div>
+    <div class="due-note">We go by the date the post office stamps on your envelope. An
+    envelope stamped on or before that day is on time, even if it reaches us a few days
+    later.</div>
+    {% else %}
+    <div class="due-kicker">Arrival deadline</div>
+    <div class="due-line">Your documents must reach us by {{ f("response_deadline") }}</div>
+    <div class="due-note">We go by the day the papers arrive in our office, not the day you
+    send them. Allow time for the mail, or use the faster options below.</div>
+    {% endif %}
+  </div>
+
+  <p>Dear {{ f("recipient_name") }}:</p>
+  <p>Once a year we look again at everyone enrolled in {{ f("program_name") }} to confirm they
+  still qualify. Your yearly review has started. We checked the records we are allowed to
+  look up ourselves, but they left some questions open. To finish your review we need the
+  papers listed below.</p>
+
+  <h2>Papers we need from you</h2>
+  <ol class="needed">
+    {% for k in requested_documents %}<li>{{ f(k) }}</li>{% endfor %}
+  </ol>
+  <p class="hint">Send clear copies and keep your originals. Put your name on each sheet.
+  If you cannot get one of these papers, call us before the deadline and tell us why; we may
+  be able to accept something else or look it up for you.</p>
+
+  <h2>Getting your papers to us</h2>
+  <table class="routes">
+    <tr><th>Mail</th><td>Place the return slip from page 3 on top of your copies and mail
+    them to the address at the top of this letter.</td></tr>
+    <tr><th>Online</th><td>Sign in to your coverage account, open your renewal and attach a
+    photo or scan of each paper.</td></tr>
+    <tr><th>In person</th><td>Hand them to the front desk at the {{ f("office_name") }}
+    on any weekday. Ask for a dated receipt.</td></tr>
+  </table>
+
+  <footer class="foot1 bottom">
+    <div class="foot-help">Need help? Our staff can answer questions about this letter at
+    {{ f("office_phone") }}, Monday to Friday, <span class="nobr">8 a.m. to 5 p.m.</span> TTY users call
+    {{ f("tty_phone") }}.</div>
+    <div class="pg">{{ page_label(1) }}</div>
+  </footer>
+</div>
+
+{# Page 2: information on file and the amounts. #}
+<div class="page">
+  <div class="runner"><span>{{ agency_name }}</span><span class="pg">{{ page_label(2) }}</span></div>
+
+  <h1>What we have on file for you</h1>
+  <p>These are the facts we will use to review your coverage unless you tell us they are
+  wrong. The amounts are monthly, before taxes.</p>
+
+  <table class="onfile">
+    <tr class="onfile-head"><th>Item</th><th class="num">Our records</th></tr>
+    <tr><td>People in your household</td><td class="num">{{ f("household_size") }}</td></tr>
+    {% for k in amounts %}<tr><td>{{ label(k) }}</td><td class="num">{{ f(k) }}</td></tr>{% endfor %}
+  </table>
+
+  <h2>How these numbers fit together</h2>
+  <p>We count everyone who lives with you and is part of your tax household. The income
+  limit grows with each extra person. If the household income stays at or under the limit,
+  you can usually keep your coverage. The premium, if any, is the amount you would owe each
+  month to stay enrolled.</p>
+
+  <h2>If something above is not right</h2>
+  <p>Look over each line. A wrong number can change our decision, so let us know if:</p>
+  <ul class="checks">
+    <li>someone has moved in or out, or a baby was born or adopted;</li>
+    <li>a job started, ended, or the hours or pay changed;</li>
+    <li>you now get money from another source, such as benefits, support or rent.</li>
+  </ul>
+  <p>Write the correct facts on a sheet of paper and send it with your documents, or call
+  us. We may ask you for proof of the change.</p>
+
+  <h2>If we do not hear from you</h2>
+  <div class="endnote">
+    <p>Without your papers we cannot finish the review. Your {{ f("program_name") }} would
+    then stop on {{ f("coverage_end_date") }}. We would write to you before that happens.
+    If your coverage stops, you can apply again whenever you like.</p>
+  </div>
+
+  <p class="small">The information on this page was current when this letter was printed on
+  {{ f("printed_date") }}. Changes we learned about after that day are not shown.</p>
+</div>
+
+{# Page 3: hearing rights, boilerplate and the tear-off return slip. #}
+<div class="page full">
+  <div class="runner"><span>{{ agency_name }}</span><span class="pg">{{ page_label(3) }}</span></div>
+
+  <h1>If you disagree with us</h1>
+  <p>You may ask for a fair hearing about any decision we make on your renewal. A hearing
+  officer who was not part of the decision will listen to both sides. Your request must
+  reach us by <b>{{ f("hearing_request_deadline") }}</b>. Ask by phone at
+  {{ f("office_phone") }}, in writing to the address on page 1, or at our front desk. If
+  you ask before your coverage ends, you may be able to keep it until the hearing officer
+  decides.</p>
+
+  {{ rights() }}
+  {{ nondiscrimination() }}
+  {{ taglines() }}
+
+  <div class="bottom">
+  <div class="cutline">Cut or tear along this line and return the lower part</div>
+
+  <div class="slip">
+    <table class="slip-top">
+      <tr>
+        <td class="slip-title">RETURN SLIP<br><span class="slip-sub">Put this on top of your documents</span></td>
+        <td class="slip-form">{{ agency_name }}</td>
+      </tr>
+    </table>
+    <table class="slip-grid">
+      <tr>
+        <th>Name</th><td>{{ f("recipient_name") }}</td>
+        <th>Case number</th><td>{{ f("case_number") }}</td>
+      </tr>
+      <tr>
+        {% if deadline_type == "postmarked_by" %}
+        <th>Postmark by</th><td>{{ f("response_deadline") }}</td>
+        {% else %}
+        <th>Must arrive by</th><td>{{ f("response_deadline") }}</td>
+        {% endif %}
+        <th>Signature</th><td class="sign"></td>
+      </tr>
+    </table>
+    <table class="slip-bottom">
+      <tr>
+        <td class="slip-ticks">
+          <div><span class="box"></span>I enclosed the papers listed on page 1.</div>
+          <div><span class="box"></span>Some facts on page 2 have changed (note attached).</div>
+          <div><span class="box"></span>Please call me about this renewal.</div>
+        </td>
+        <td class="slip-send">
+          <div class="send-label">Send to</div>
+          <div>{{ f("office_name") }}</div>
+          {% for k in office_address_lines %}<div>{{ f(k) }}</div>{% endfor %}
+        </td>
+      </tr>
+    </table>
+  </div>
+  </div>
+</div>
+{% endblock %}

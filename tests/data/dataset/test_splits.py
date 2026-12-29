@@ -124,9 +124,12 @@ def test_adding_data_never_moves_items(
     first = dataset_config(out, printsets=[printset.out])
     build_dataset(first, built.photos_cfg, root=REPO_ROOT, out=out, steps=["splits"])
     before = _assignments(out)
-    # more notices (another run), photos and their calibration photo
+    # more notices (another run), photos and their calibration photo. The session run has
+    # every layout, layout G too; the rule that G appears only in held-out runs is tested in
+    # tests/verify, not here.
+    anywhere = {"held_out_run_layouts": []}
     bigger = dataset_config(
-        out, runs=[session_run.out], printsets=[printset.out], curated=ds_ingest.out
+        out, runs=[session_run.out], printsets=[printset.out], curated=ds_ingest.out, split=anywhere
     )
     result = build_dataset(bigger, built.photos_cfg, root=REPO_ROOT, out=out, steps=["splits"])
     after = _assignments(out)
@@ -135,7 +138,7 @@ def test_adding_data_never_moves_items(
     assert result.manifests["splits"]["stability"]["compared"] == len(before)
     # the input order changes nothing either
     reordered = dataset_config(
-        out, runs=[session_run.out], printsets=[printset.out], curated=ds_ingest.out
+        out, runs=[session_run.out], printsets=[printset.out], curated=ds_ingest.out, split=anywhere
     )
     build_dataset(reordered, built.photos_cfg, root=REPO_ROOT, out=out, steps=["splits"])
     assert _assignments(out) == after

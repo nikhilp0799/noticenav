@@ -97,6 +97,27 @@ downloads, so the URLs may need a browser.
   earliest is also printed as the response deadline. A second page carries the information
   used, contacts and the shared boilerplate.
 
+### `layout_g_three_page`: three-page renewal letter with a tear-off return slip (style G)
+
+- **Source:** none. The structure is original to this project: a three-page renewal letter
+  whose last page ends in a tear-off return slip. It follows the general shape of mailed
+  U.S. health-coverage renewal letters, but no single sample notice or form was used.
+- **Structure:**
+  - page 1: a letterhead band with a monogram, the office address and phone on the right,
+    the recipient address beside a ruled notice date / case number / notice ID / form box, a
+    shaded deadline callout that says whether the date is an arrival or a postmark
+    deadline, a numbered list of the documents, a table of ways to send them, and a contact
+    footer with the page number;
+  - page 2: a running header, a table of the information on file (household size and the
+    monthly amounts), what to do if any of it is wrong, and a boxed paragraph with the
+    coverage end date;
+  - page 3: a running header, the fair-hearing paragraph with its request deadline, the
+    shared boilerplate, then a dashed cut line and a return slip that repeats the
+    recipient name, case number and response deadline, with checkboxes and the return
+    address.
+- **Wording:** all of it is original. It is a held-out test layout, so nothing is tuned on
+  its wording.
+
 ## Shared boilerplate (`_shared/boilerplate.html.j2`)
 
 Every layout now prints a nondiscrimination statement, a rights paragraph and a block of

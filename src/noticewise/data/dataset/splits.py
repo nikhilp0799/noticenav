@@ -2,8 +2,10 @@
 
 A notice's split depends only on its id, the salt, the fractions and its layout:
 
-1. a held-out layout goes to ``test_unseen_layout``;
-2. otherwise ``u = sha256("<salt>:<notice_id>")`` read as a number in [0, 1) picks
+1. a notice of a held-out run (``sources.held_out_runs``) goes to that run's split
+   (``test_v2``), outside every other rule;
+2. a held-out layout goes to ``test_unseen_layout``;
+3. otherwise ``u = sha256("<salt>:<notice_id>")`` read as a number in [0, 1) picks
    ``train`` / ``val`` / ``test`` by the configured fractions.
 
 Every item follows its notice, except a real photo listed as a calibration photo, which
@@ -44,7 +46,12 @@ class Assignment:
     hash_u: float | None
 
 
-def assign_notice(notice_id: str, layout: str, settings: SplitSettings) -> Assignment:
+def assign_notice(
+    notice_id: str, layout: str, settings: SplitSettings, held_out: SplitName | None = None
+) -> Assignment:
+    """``held_out``: the split of the held-out run the notice comes from, if any."""
+    if held_out is not None:
+        return Assignment(held_out, "held_out_run", None)
     if layout in settings.held_out_layouts:
         return Assignment("test_unseen_layout", "held_out_layout", None)
     u = hash_u(settings.salt, notice_id)
@@ -85,6 +92,14 @@ def leakage_check(
     augmented = sorted(
         it.item_id for it in items if it.source == "augmented" and it.split != "train"
     )
+    held_out_run_layout = sorted(
+        it.item_id
+        for it in items
+        if it.layout in settings.held_out_run_layouts and it.rule != "held_out_run"
+    )
+    held_out_run_rule = sorted(
+        it.item_id for it in items if (it.rule == "held_out_run") != (it.split == "test_v2")
+    )
     calibration_leaks = sorted(
         it.item_id
         for it in items
@@ -96,6 +111,8 @@ def leakage_check(
         "held_out_layout_in_train_or_val": held_out,
         "augmented_outside_train": augmented,
         "calibration_mismatch": calibration_leaks,
+        "held_out_run_layout_elsewhere": held_out_run_layout,
+        "held_out_run_split_mismatch": held_out_run_rule,
     }
     shared_with_calibration = sorted(
         {it.notice_id for it in items if it.split == "calibration"} & set(splits_of)
