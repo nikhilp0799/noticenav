@@ -456,10 +456,15 @@ The assistant explains what a notice means using the program's own published rul
 - **Grounding verifier.** Every date, amount and case number in an answer must match an extracted field with a bounding box. Unsupported figures get one corrective retry, then the answer is blocked and the user is asked for a better photo or escalated. (Grown from EQD's fact-checker, extended across modalities.)
 - **Prompt injection from documents.** A letter is untrusted input: text printed on a page must never become an instruction. A dedicated test suite of adversarial printed documents.
 - **Escalation policy.** Ambiguous, high-stakes or unreadable cases go to a human, with consent.
-- **Privacy.** PII redaction in logs, encryption at rest, no retention by default, local processing, a full audit trail of actions.
+- **Privacy: the letter rule.** It applies to every letter a person gives noticewise, in the app, a demo or the pilot:
+  - **Originals go right after the result.** The photos, scans or PDFs and their full text are deleted as soon as the result has been shown. They are never cached, queued for later or backed up.
+  - **Only extracted fields can stay, and only by choice.** A deadline, the actions and the amounts are kept only if the person chooses to save them; nothing is saved by default.
+  - **No letter content in logs, error trackers or analytics, ever.** That covers images, text and extracted values. Logs say what happened (step, timing, status, error type), never what the letter said; error messages don't quote their input.
+  - **Around it:** PII redaction in logs as a second line of defence, encryption at rest for saved fields, local processing, and an audit trail of actions (what was done, not what the letter said).
+  - **Tested.** Canary letters and requests go through every path that touches letter content, on success and on failure, and the build fails if any of them shows up in logs, error output or error replies. The first of these tests exist (`tests/test_letter_privacy.py`, `web/landing/tests/unit/privacy.test.ts`); deletion after the result and the save choice get theirs when the app path exists ([follow-up 30](docs/followups.md)).
 - **No autonomous submission.** Drafts only; the person sends.
 
-**Acceptance:** zero confidently wrong deadlines on the test set; injection suite results reported; privacy controls covered by tests.
+**Acceptance:** zero confidently wrong deadlines on the test set; injection suite results reported; privacy controls covered by tests, including the letter rule's canary tests on every path that handles a letter.
 
 ---
 
@@ -533,7 +538,7 @@ Experiment tracking in MLflow; fixed seeds; every result the mean of several see
 - FastAPI gateway, Redis job queue, separate worker pools for speech, vision and language models.
 - Backpressure, rate limits, timeouts, graceful degradation (fall back to text if speech is overloaded).
 - Docker Compose stack, then a local Kubernetes cluster (kind / k3d) with autoscaling on queue depth.
-- OpenTelemetry traces across every hop; Prometheus metrics (TTFT, tokens/s, queue depth, worker utilisation); Grafana dashboards; self-hosted LLM tracing.
+- OpenTelemetry traces across every hop; Prometheus metrics (TTFT, tokens/s, queue depth, worker utilisation); Grafana dashboards; self-hosted LLM tracing. Under the Step 7 letter rule, traces carry timings, token counts, model and outcome, never a prompt, an output or an image.
 
 **Measure:** load test (k6 / Locust) to the breaking point, find the bottleneck, fix it, re-test — reported before and after.
 
@@ -547,6 +552,7 @@ Experiment tracking in MLflow; fixed seeds; every result the mean of several see
 
 - PWA: camera capture with framing guidance, push-to-talk and hands-free voice, large type, works on low-end phones.
 - Pilot with the navigators from Step 1: real sessions on test documents, then (only with consent and safeguards) on real ones.
+- Every letter, in the app, any demo and the pilot, follows the Step 7 letter rule: the original is deleted once the result is shown, and only the fields a person chooses to save are kept.
 
 **Acceptance:** pilot feedback documented, including what did not work and what changed because of it.
 

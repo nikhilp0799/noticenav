@@ -264,7 +264,7 @@ describe("POST /api/click", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(store, "recent").mockRejectedValue(new Error("db down"));
     expect((await counted(one(), new RateLimiter(5, 1000))).status).toBe(500);
-    expect(log).toHaveBeenCalledWith("noticewise click: count failed:", "db down");
+    expect(log).toHaveBeenCalledWith("noticewise click: count failed:", "Error");
   });
 });
 
@@ -304,7 +304,7 @@ describe("POST /api/next-step", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(store, "recent").mockRejectedValue(new Error("db down"));
     expect((await answered(one(), new RateLimiter(5, 1000))).status).toBe(500);
-    expect(log).toHaveBeenCalledWith("noticewise next step: count failed:", "db down");
+    expect(log).toHaveBeenCalledWith("noticewise next step: count failed:", "Error");
   });
 });
 
@@ -335,7 +335,8 @@ describe("the no-IP rule", () => {
     expect(res.status).toBe(500);
     expect(log).toHaveBeenCalledTimes(1);
     const logged = JSON.stringify(log.mock.calls);
-    expect(logged).toContain("connection reset");
+    expect(logged).toContain("survey: save failed:");
+    expect(logged).not.toContain("connection reset"); // the message is never logged
     for (const secret of [IP, UA, "early@example.org"]) expect(logged).not.toContain(secret);
   });
 
@@ -525,7 +526,7 @@ describe("the proxy", () => {
       throw new Error("db down");
     });
     await Promise.all(ev2.pending);
-    expect(log).toHaveBeenCalledWith("noticewise visit count failed:", "db down");
+    expect(log).toHaveBeenCalledWith("noticewise visit count failed:", "Error");
     expect(log).toHaveBeenCalledTimes(1); // the price was counted by the default counter
   });
 

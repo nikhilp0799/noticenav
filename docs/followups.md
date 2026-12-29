@@ -10,7 +10,7 @@ what unblocks it.
   [data_card.md](data_card.md) and the plans' limitations sections. Later README steps are
   not listed either, unless an earlier step handed them a specific piece of work.
 
-Last reviewed: 2026-12-26.
+Last reviewed: 2026-12-28.
 
 ## Waiting for the shoot's photos to be reviewed
 
@@ -165,6 +165,30 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
     - *Unblocked by:* Step 6 (agents and tool calling): read every page of a letter, keep
       which page each value came from, and answer "not on this page" per page before
       combining.
+30. **The letter rule in the app, a demo and the pilot: tests for deletion and saving.**
+    - *From:* the founder's privacy rule of 2026-12-28. It is in README Step 7 and in
+      [plans/step7_page_aware_verifier.md](plans/step7_page_aware_verifier.md), "The letter
+      rule". Original letters are deleted right after the result is shown. Only extracted
+      fields are kept, and only if the person saves them. No letter content reaches logs,
+      error trackers or analytics.
+    - *Done now:* the canary tests for logs and error reports, on the code that exists
+      (`tests/test_letter_privacy.py`, `web/landing/tests/unit/privacy.test.ts`).
+    - *Why it waits:*
+      - no code answers a person's letter yet (`src/noticewise/api` is empty), so there is
+        nothing to delete or save;
+      - no demo plan exists to carry the rule. README Step 13 (the app and the pilot)
+        carries it for now.
+    - *Unblocked by:* the first code that takes a person's letter (Step 12's gateway or
+      Step 13's app), or a demo plan. Then add:
+      - **the rule to the demo plan;**
+      - **a deletion test:** once the result is returned, no file, cache entry or queue item
+        holds the letter's images or text;
+      - **a save test:** without a save nothing of the letter remains; with one, only the
+        chosen fields;
+      - **canary coverage:** the canary tests run over the new paths, and over any error
+        tracker or analytics added there;
+      - **the worker's stderr:** keep the speech worker's stderr tail out of `WorkerError`
+        once a request has been sent. A model library could print its input there.
 
 ## Open options (no work planned unless you choose them)
 

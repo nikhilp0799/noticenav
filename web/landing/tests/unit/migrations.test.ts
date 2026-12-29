@@ -83,7 +83,9 @@ describe("a database one migration behind the code (the 2026-12-24 outage)", () 
     const failed = await postSurvey(post("/api/survey", survey));
     expect(failed.status).toBe(500);
     expect((await failed.json()).message).toBe(MESSAGES.failed);
-    expect(String(log.mock.calls[0]?.[1])).toMatch(/column "placement".*does not exist/);
+    // The log names the error's kind, not its message (a message can quote a request's
+    // value): SQLSTATE 42703 is "undefined column".
+    expect(String(log.mock.calls[0]?.[1])).toMatch(/\b42703$/);
     expect(await store.sql("SELECT * FROM early_access")).toEqual([]);
 
     // Talk to us never touches the new column.

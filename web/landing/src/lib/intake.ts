@@ -6,6 +6,7 @@
 import type { z } from "zod";
 
 import { fieldErrors } from "./forms";
+import { describeError } from "./log-safe";
 import { senderKey, type RateLimiter } from "./rate-limit";
 import { getStore, type CapKind, type PgStore } from "./store";
 
@@ -83,8 +84,8 @@ export async function intake<S extends z.ZodType<Spam>>(
     }
     await options.save(store, parsed.data);
   } catch (error) {
-    // The error only: never the request, its headers or its body.
-    console.error(`noticewise ${options.kind}: save failed:`, (error as Error).message);
+    // The error's kind only: never its message, the request, its headers or its body.
+    console.error(`noticewise ${options.kind}: save failed:`, describeError(error));
     return reply(500, { ok: false, message: MESSAGES.failed });
   }
   return reply(200, { ok: true });

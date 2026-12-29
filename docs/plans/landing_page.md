@@ -834,3 +834,23 @@ deploy's own statements against the migrated database.
   question before and after a tap, and the hero card's two new steps.
 - **Deploying:** run `npm run db:migrate` against Neon first. Until then the build check
   stops the deploy, naming `004_renewals_and_price_v2.sql`.
+
+## Change 2026-12-28: error logs name the error's kind, not its message
+
+- **Why:** the founder's letter rule (README Step 7). No request body may reach logs or
+  error reports. A database error's message can quote the value it refused, and that value
+  comes from a request body: an email, or a line from a letter pasted into the survey or
+  the contact form. Until now the routes and the proxy logged that message.
+- **Now:** `src/lib/log-safe.ts` (`describeError`) logs the error's class and its SQLSTATE
+  or system code, for example `NeonDbError 23505` or `TypeError (cause ECONNREFUSED)`. It
+  never logs the message. The survey, contact and early-access saves, the click and
+  next-step counts, and the proxy's visit counts all use it.
+- **Test:** `tests/unit/privacy.test.ts` sends each POST route a body full of run-time
+  canaries, then makes it fail every way it can:
+  - a save or a cap check that throws an error quoting the canary;
+  - no database;
+  - a body that is not JSON, too large, or has every field invalid.
+
+  No canary may reach the console, stdout, stderr or the reply. The test also fails if an
+  error-tracker or analytics package is added, or if Vercel Analytics gets custom events.
+  With the old logging line put back, the three intake routes fail it.

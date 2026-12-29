@@ -18,7 +18,8 @@ numpy (tests check both), so the main environment can import its codec and run i
 - client: ``{"id": n, "op": "answer", "audio": {"rate": 16000, "pcm16": <base64>},
   "facts": ..., "instruction": ..., "lang": ..., "max_tokens": n}``;
 - worker: ``{"id": n, "ok": true, "text": ..., "latency_s": ...}`` or
-  ``{"id": n, "ok": false, "error": ...}`` (the worker stays up);
+  ``{"id": n, "ok": false, "error": ...}`` (the worker stays up). An error never quotes the
+  request: it names the exception type, or the protocol rule that was broken;
 - client: ``{"op": "shutdown"}``, or end of input: the worker exits 0.
 
 stdout carries protocol lines only: whatever a library prints goes to stderr, which the
@@ -265,12 +266,14 @@ def serve(handler: Handler, stdin: TextIO, stdout: TextIO) -> int:
             return 0
         reply: dict[str, Any]
         if op != "answer":
-            reply = {"ok": False, "error": f"unknown op {op!r}"}
+            reply = {"ok": False, "error": "unknown op (expected answer or shutdown)"}
         else:
             try:
                 reply = _answer(handler, request)
             except Exception as exc:
-                reply = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+                # The type only: a message can quote the request, and the request carries
+                # the letter's facts (README Step 7, the letter rule).
+                reply = {"ok": False, "error": type(exc).__name__}
         _send(stdout, {"id": request.get("id"), **reply})
     return 0
 
