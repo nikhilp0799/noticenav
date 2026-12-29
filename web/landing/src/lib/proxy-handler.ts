@@ -23,6 +23,7 @@ import {
   resolvePalette,
 } from "./assign";
 import { isBot } from "./bots";
+import { describeError } from "./log-safe";
 import { getStore } from "./store";
 import { readUtm } from "./utm";
 import type { Offer } from "@/content/questions";
@@ -95,7 +96,7 @@ export async function handle(
   const later = (what: string, work: Promise<void>) =>
     event.waitUntil(
       work.catch((error: unknown) => {
-        console.error(`noticewise ${what} count failed:`, (error as Error).message);
+        console.error(`noticewise ${what} count failed:`, describeError(error));
       }),
     );
   if (assigned) {

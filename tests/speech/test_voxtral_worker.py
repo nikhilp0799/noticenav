@@ -120,7 +120,7 @@ def test_the_serve_loop_in_process(tmp_path: Path) -> None:
     assert echoed["facts"] == FACTS
     assert "bad request" in bad["error"]
     assert "JSON object" in not_object["error"]
-    assert unknown == {"id": 8, "ok": False, "error": "unknown op 'dance'"}
+    assert unknown == {"id": 8, "ok": False, "error": "unknown op (expected answer or shutdown)"}
     assert broken["ok"] is False
     assert broken["id"] == 9
     # The end of input stops the worker too.
@@ -162,7 +162,7 @@ def test_audio_and_json_cross_the_process_boundary_intact() -> None:
 def test_a_refused_request_leaves_the_worker_up() -> None:
     model = answerer()
     with model.worker:
-        with pytest.raises(WorkerError, match="refused: RuntimeError: asked to fail"):
+        with pytest.raises(WorkerError, match=r"refused: RuntimeError$"):
             model.answer(question(0.1), FACTS, "__error__", "en")
         assert model.worker.alive
         # A library printing on stdout cannot break the protocol: it goes to stderr.

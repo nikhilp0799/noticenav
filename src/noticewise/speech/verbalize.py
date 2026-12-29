@@ -59,7 +59,14 @@ PHONE_DIGITS: Final = 10
 
 
 def say_date(value: date | str, lang: Lang, *, weekday: bool = True) -> str:
-    d = value if isinstance(value, date) else date.fromisoformat(value)
+    if isinstance(value, date):
+        d = value
+    else:
+        try:
+            d = date.fromisoformat(value)
+        except ValueError:
+            # Not the standard library's message: it quotes the value, a letter's content.
+            raise ValueError("not an ISO date") from None
     day = WEEKDAYS[lang][d.weekday()]
     if lang == "en":
         body = f"{MONTHS['en'][d.month - 1]} {ordinal(d.day, 'en')}, {year(d.year, 'en')}"
@@ -99,7 +106,7 @@ def say_id(text: str, lang: Lang) -> str:
         else:
             groups.append(" ".join(g.upper()))
     if not groups:
-        raise ValueError(f"no letters or digits in {text!r}")
+        raise ValueError("no letters or digits in the id")
     return ", ".join(groups)
 
 
@@ -117,14 +124,14 @@ def say_phone(value: str, lang: Lang) -> str:
     if len(d) == PHONE_DIGITS + 1 and d.startswith("1"):
         d = d[1:]
     if len(d) != PHONE_DIGITS:
-        raise ValueError(f"not a 10-digit phone number: {value!r}")
+        raise ValueError(f"not a 10-digit phone number ({len(d)} digits)")
     return _say_grouped(d, (3, 3, 4), lang)
 
 
 def say_ssn(value: str, lang: Lang) -> str:
     d = re.sub(r"\D", "", value)
     if len(d) != 9:
-        raise ValueError(f"an SSN has 9 digits: {value!r}")
+        raise ValueError(f"an SSN has 9 digits, not {len(d)}")
     return _say_grouped(d, (3, 2, 4), lang)
 
 

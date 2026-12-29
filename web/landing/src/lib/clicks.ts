@@ -8,6 +8,7 @@ import type { z } from "zod";
 
 import { clickSchema, nextStepSchema } from "./forms";
 import { CLICK_DAILY_CAP, CLICK_LIMITER, NEXT_STEP_DAILY_CAP, NEXT_STEP_LIMITER } from "./limits";
+import { describeError } from "./log-safe";
 import { senderKey, type RateLimiter } from "./rate-limit";
 import { getStore, type PgStore } from "./store";
 
@@ -54,8 +55,8 @@ async function tally<S extends z.ZodType>(
     if ((await db.recent(kind)) >= cap) return reply(503, false);
     await count(db, parsed.data);
   } catch (error) {
-    // The error only: never the request, its headers or its body.
-    console.error(`noticewise ${name}: count failed:`, (error as Error).message);
+    // The error's kind only: never its message, the request, its headers or its body.
+    console.error(`noticewise ${name}: count failed:`, describeError(error));
     return reply(500, false);
   }
   return reply(200, true);

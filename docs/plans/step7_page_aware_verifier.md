@@ -22,7 +22,8 @@
 - **Out of scope:** the rest of Step 7, which stays logged when this is built:
   - the prompt-injection suite;
   - the escalation policy beyond the abstention message;
-  - privacy controls.
+  - privacy controls. The letter rule below still binds this build's design, and its first
+    tests exist.
 
   Also out of scope:
   - agents and tool calling (Step 6);
@@ -31,6 +32,67 @@
 - **Builds on:** the 2C dataset and the frozen Step 3 config (`configs/eval.yaml`,
   frozen 2026-12-11). The plan also uses Step 3's model-output cache and its
   test-discipline machinery (`evals/freeze.py`).
+
+## The letter rule (privacy, added 2026-12-28)
+
+From the founder. It applies to every letter a person gives noticewise: in the app, a demo
+and the pilot.
+
+1. **Original letters are deleted right after the result is shown.** That means the photos,
+   scans or PDFs, and their full text: OCR lines, model input and raw model output. They live
+   in memory or a temporary file for that one request only. There is no cache entry, queue
+   item or backup of them.
+2. **Only extracted fields are kept: the deadline, the actions and the amounts.** They are
+   kept only if the person chooses to save them. Nothing is saved by default.
+3. **No letter content may ever reach logs, error trackers or analytics.** That covers
+   images, text and extracted values. Logs say what happened: the step, the timing, the
+   status and the error type. They never say what the letter said. An exception raised by
+   code that handles letter content does not quote its input.
+
+**Scope.** Everything this plan evaluates is a synthetic letter, so the evaluation caches,
+the ledger and the report's failure crops keep their text as before. The rule says what
+changes when a person's letter goes through the same code:
+
+- **Caches.** Three caches store page text and model output on disk, keyed by image hash:
+  Step 3's model-output cache, the OCR cache, and this plan's retry cache (section 3). They
+  serve evaluation only. The path that answers a person runs with all of them off.
+- **The answer record** (section 2) holds letter content: values, boxes, label words, and
+  the retry's feedback.
+  - It is shown with the result, then dropped.
+  - A save keeps only the extracted fields: the deadline and its type, the actions and the
+    amounts. It never keeps the label words, boxes or page text.
+- **Retry feedback** quotes the rejected value and the words around it. It goes to the
+  local model and nowhere else.
+- **Logs and errors from `verify/`** name the check, its outcome and the page index. They
+  never include the value or the label words.
+- **The abstention message** names the failed check and the page ("check page 1"), never a
+  value from the letter.
+
+**Tests that exist now** (2026-12-28). Both suites fail the build if a canary shows up.
+They use canaries made at run time, so a traceback that quotes test source cannot match.
+
+`tests/test_letter_privacy.py` covers:
+- reading a page with both pipelines (fake models), including a model output cut off in a
+  value. It checks every logger at DEBUG, warnings, stdout and stderr;
+- the spoken-answer helpers given bad values (a short phone number or SSN, a non-date, an
+  amount too large to say). The error report must not quote the value;
+- the speech worker: no error reply quotes a request, and requests carry the letter's
+  facts;
+- the CLI: crash reports never list local variables, and no error-tracker or analytics SDK
+  is installed without a review.
+
+`web/landing/tests/unit/privacy.test.ts` covers:
+- every POST route, on every failure path, including a database error that quotes the
+  refused value. Nothing from the body may reach the console, stdout, stderr or the reply;
+- Vercel Analytics, which may receive page views only.
+
+**What the tests do not cover yet:**
+- deletion after the result, and the save choice. No code answers a person's letter yet
+  ([follow-up 30](../followups.md));
+- the speech worker's stderr tail, which `WorkerError` quotes when the worker fails. A model
+  library that printed its input there would leak it. The worker's own replies are covered.
+
+**This build adds:** the same canary test for `verify/` (see Tests).
 
 ## Decisions to review
 
@@ -372,6 +434,11 @@ Every table compares **baseline** and **verified**.
 
 ## Tests (CI, no models)
 
+- **The letter rule:** a canary letter runs through the verifier (accepted, rejected and
+  retried, abstained, conflict, not on the pages), with every logger at DEBUG. No canary may
+  appear in logs, warnings, stdout, stderr or any raised exception's report. This is the
+  same check as `tests/test_letter_privacy.py`.
+
 - **Cue tagging:** OCR lines built in the tests give the right role for each train
   layout's labels; an unlabelled date gives `unknown`; the nearest cue wins.
 - **Trace:** exact and fuzzy matching; a value printed nowhere is rejected; a value
@@ -428,6 +495,8 @@ Tesseract OCR of the `test_v2` pages runs inside A's extraction and is reused fo
       labelled "seen during design".
 - [ ] The Step 3 frozen config, scorer and test stages are unchanged: `require_frozen`
       still passes, and the `eval_test_*` stages are still frozen.
+- [ ] The letter rule's canary test covers `verify/`. Nothing of a letter reaches logs or
+      error reports.
 - [ ] `make check` is green with no loosened gates; README, data card and follow-ups are
       updated with measured numbers.
 

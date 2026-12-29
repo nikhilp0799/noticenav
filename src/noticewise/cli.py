@@ -24,6 +24,9 @@ app = typer.Typer(
     help="Understand official letters and act on them before the deadline.",
     no_args_is_help=True,
     add_completion=False,
+    # A crash report never lists local variables: they can hold a letter's text or image
+    # (README Step 7, the letter rule).
+    pretty_exceptions_show_locals=False,
 )
 config_app = typer.Typer(help="Inspect the run configuration.", no_args_is_help=True)
 app.add_typer(config_app, name="config")

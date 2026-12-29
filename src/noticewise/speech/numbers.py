@@ -87,7 +87,8 @@ MAX_NUMBER: Final = 10**12 - 1
 
 def _check(n: int) -> None:
     if not 0 <= n <= MAX_NUMBER:
-        raise ValueError(f"cannot say {n} in words (0 to {MAX_NUMBER})")
+        # The number itself is left out: it can be an amount from a letter.
+        raise ValueError(f"cannot say a number outside 0 to {MAX_NUMBER} in words")
 
 
 def _en_below_1000(n: int) -> str:
