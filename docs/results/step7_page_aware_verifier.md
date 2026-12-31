@@ -567,4 +567,5 @@ of it was not broken down further.
 | 2026-12-29T18:35:10+00:00 | finished | vlm | test |  | 0 extraction calls, 155 cached |
 | 2026-12-29T18:35:13+00:00 | started | vlm | test_unseen_layout | yes |  |
 | 2026-12-29T19:31:31+00:00 | finished | vlm | test_unseen_layout |  | 0 extraction calls, 167 cached |
+| 2026-12-30T22:42:09+00:00 | test_data_contact | - | test_v2 |  | 2026-12-30, after both test runs: categorized the missed deadline questions of both pipelines from stored records, measured how often each check rejected right and wrong candidates, re-traced rejected dates in the cached OCR text, and read the OCR lines of a few layout E and G pages. No model ran and nothing was rerun. test_v2 is design data for Step 7b from here on; its results stay as reported. |
 <!-- END GENERATED: ledger -->
