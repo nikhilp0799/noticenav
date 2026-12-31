@@ -10,7 +10,7 @@ what unblocks it.
   [data_card.md](data_card.md) and the plans' limitations sections. Later README steps are
   not listed either, unless an earlier step handed them a specific piece of work.
 
-Last reviewed: 2026-12-29.
+Last reviewed: 2026-12-30.
 
 ## Waiting for the shoot's photos to be reviewed
 
@@ -232,6 +232,10 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
       photos would need a new print and shoot.
     - *Unblocked by:* a printset of test_v2 notices (`noticewise data printset` on the s2-n140
       notices) and a shoot, after the first shoot's review (items 1 to 5).
+    - *Update 2026-12-30:* `test_v2` has since been used for design (Step 7b analysis), so
+      its photos would no longer be a clean test. The draft
+      [Step 7b plan](plans/step7b_reduce_abstention.md), section 4, moves real photos to the
+      fresh `test_v3` and adds development photos of `dev_v3`.
 35. **A 2A check that page content never runs into a pinned footer or slip.**
     - *From:* the agent that wrote layout G (2026-12-29). Its page 1 footer and page 3 return
       slip are pinned to the bottom of the sheet; the page-count check would not catch body
@@ -261,7 +265,9 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
       (compute the earliest from every value tagged with the role and reject a different
       answer) needs a new held-out set to be measured honestly.
     - *Unblocked by:* a new held-out run (a new seed, like `test_v2`) or real letters from
-      the pilot; then a new freeze and one run.
+      the pilot; then a new freeze and one run. The draft
+      [Step 7b plan](plans/step7b_reduce_abstention.md) plans that run (`test_v3`); this item
+      can join it.
 38. **Role cues that transfer to unseen layouts, and a stricter documents check.**
     - *From:* the Step 7 results. On layouts E and G the cue table tags 74 % and 80 % of
       values right (90 to 100 % on the five layouts it was written from). Two named
@@ -273,7 +279,20 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
     - *Why it waits:* any change is tuned on what `test_v2` showed, so `test_v2` can no
       longer measure it.
     - *Unblocked by:* the same new held-out set as item 37, and ideally real letters from
-      more agencies (Step 1).
+      more agencies (Step 1). The role-cue half is planned in the draft
+      [Step 7b plan](plans/step7b_reduce_abstention.md) (fixes F1 to F3, a development
+      layout H and leave-one-layout-out checks); the documents half is not.
+39. **Stop saying "not on the pages provided" when the deadline is printed there.**
+    - *From:* the Step 7b analysis (2026-12-30). When the verifier accepts nothing and no
+      page has a value tagged with the asked-for role, it says "not on the pages provided".
+      On layouts whose labels the cue table does not know, that is false: on `test_v2`, 316
+      of the 1,024 such messages per pipeline (31 %) were about a deadline printed on those
+      pages; on val, 24 of 144.
+    - *Why it waits:* it changes what a person is told, and the verify code is frozen for
+      Step 7's results; it is fix F0 of the draft
+      [Step 7b plan](plans/step7b_reduce_abstention.md).
+    - *Unblocked by:* your review of that plan. It must be fixed before any letter from a
+      real person goes through the verifier (Step 13).
 
 ## Open options (no work planned unless you choose them)
 
@@ -304,9 +323,10 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
       been checked locally; LinkedIn and X need a public URL to fetch it.
     - *Why it waits:* the page isn't deployed yet; it will run on your Vercel account.
     - *Unblocked by:* your first production deploy. Then run
-      `BASE_URL=https://YOUR-DOMAIN npm run lighthouse` from `web/landing`, and record the
-      numbers in the plan. Paste the URL into LinkedIn's Post Inspector and a draft post
-      on X to see the preview, and check that og:image points at your domain.
+      `BASE_URL=https://noticewise.co npm run lighthouse` from `web/landing`, and record
+      the numbers in the plan. Paste the URL into LinkedIn's Post Inspector and a draft
+      post on X to see the preview, and check that og:image, og:url and the canonical link
+      point at https://noticewise.co (the live address since 2026-12-30).
 19. **Choose the palette and the price.**
     - *From:* [plans/landing_page.md](plans/landing_page.md) (the A/B test, the pricing
       question and, since 2026-12-25, the planned-price fake door: Case pass about $5
