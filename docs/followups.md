@@ -323,10 +323,11 @@ Both change code that a later test rerun would hash, and item 6 rebuilds the dat
       been checked locally; LinkedIn and X need a public URL to fetch it.
     - *Why it waits:* the page isn't deployed yet; it will run on your Vercel account.
     - *Unblocked by:* your first production deploy. Then run
-      `BASE_URL=https://noticewise.co npm run lighthouse` from `web/landing`, and record
+      `BASE_URL=https://noticenav.com npm run lighthouse` from `web/landing`, and record
       the numbers in the plan. Paste the URL into LinkedIn's Post Inspector and a draft
       post on X to see the preview, and check that og:image, og:url and the canonical link
-      point at https://noticewise.co (the live address since 2026-12-30).
+      point at https://noticenav.com (the live address since 2027-01-01, after the rename to
+      NoticeNav; noticewise.co redirects to it).
 19. **Choose the palette and the price.**
     - *From:* [plans/landing_page.md](plans/landing_page.md) (the A/B test, the pricing
       question and, since 2026-12-25, the planned-price fake door: Case pass about $5

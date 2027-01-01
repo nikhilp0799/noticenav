@@ -1,5 +1,8 @@
 # Working rules for noticewise
 
+The product is now called NoticeNav (noticenav.com). The Python package and CLI are still
+named `noticewise` on purpose; don't rename them unless asked.
+
 README.md is the build plan: follow each step's description and acceptance criteria. The
 plan for each step is in `docs/plans/`.
 

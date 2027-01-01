@@ -6,7 +6,7 @@ import { deleteContactAction, deleteEmailAction, requireAdmin } from "./actions"
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Results · noticewise admin",
+  title: "Results · NoticeNav admin",
   robots: { index: false, follow: false },
 };
 

@@ -10,7 +10,7 @@ import { useBridge } from "./SurveyBridge";
 import { buttonClass } from "./ui";
 
 /**
- * A button that says what noticewise would do ("Remind me 5 days before April 2", "Choose
+ * A button that says what NoticeNav would do ("Remind me 5 days before April 2", "Choose
  * Case pass"), and the truth it opens: that this isn't live yet, with an early-access form.
  * The first press in a page view is counted (`target`). It is a disclosure: the button
  * shows whether the box is open, and opening it moves focus to the box's heading.

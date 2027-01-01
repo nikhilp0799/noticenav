@@ -1,4 +1,6 @@
-# noticewise
+# NoticeNav
+
+*Formerly noticewise. The site is [noticenav.com](https://noticenav.com); the Python package and CLI keep the name `noticewise` for now.*
 
 **A voice-first, multilingual assistant that helps people understand official letters and act on them before the deadline — built on small vision, speech and language models, tool-calling agents, and reinforcement learning.**
 
@@ -463,7 +465,7 @@ The assistant explains what a notice means using the program's own published rul
 - **Grounding verifier.** Every date, amount and case number in an answer must match an extracted field with a bounding box. Unsupported figures get one corrective retry, then the answer is blocked and the user is asked for a better photo or escalated. (Grown from EQD's fact-checker, extended across modalities.) Built as the source verifier: values are traced to the page's OCR text and must sit next to label words of the asked-for role.
 - **Prompt injection from documents.** A letter is untrusted input: text printed on a page must never become an instruction. A dedicated test suite of adversarial printed documents.
 - **Escalation policy.** Ambiguous, high-stakes or unreadable cases go to a human, with consent.
-- **Privacy: the letter rule.** It applies to every letter a person gives noticewise, in the app, a demo or the pilot:
+- **Privacy: the letter rule.** It applies to every letter a person gives NoticeNav, in the app, a demo or the pilot:
   - **Originals go right after the result.** The photos, scans or PDFs and their full text are deleted as soon as the result has been shown. They are never cached, queued for later or backed up.
   - **Only extracted fields can stay, and only by choice.** A deadline, the actions and the amounts are kept only if the person chooses to save them; nothing is saved by default.
   - **The letter receipt, also only by choice.** Since the original is deleted, a person who saves or prints a receipt keeps proof of what the letter said and when it was read. The receipt is a one-page printable record that holds:

@@ -417,7 +417,7 @@ async function createStore(): Promise<PgStore | null> {
     return new PgStore(async (text, params) => (await query.query(text, params ?? [])) as Row[]);
   }
   if (localDatabaseAllowed()) {
-    console.warn("noticewise: DATABASE_URL is not set; using an in-memory database.");
+    console.warn("NoticeNav: DATABASE_URL is not set; using an in-memory database.");
     return localStore();
   }
   return null;

@@ -85,7 +85,7 @@ export async function intake<S extends z.ZodType<Spam>>(
     await options.save(store, parsed.data);
   } catch (error) {
     // The error's kind only: never its message, the request, its headers or its body.
-    console.error(`noticewise ${options.kind}: save failed:`, describeError(error));
+    console.error(`NoticeNav ${options.kind}: save failed:`, describeError(error));
     return reply(500, { ok: false, message: MESSAGES.failed });
   }
   return reply(200, { ok: true });

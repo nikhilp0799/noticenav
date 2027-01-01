@@ -1,6 +1,6 @@
-# noticewise landing page
+# NoticeNav landing page
 
-The public page for noticewise while it is in development. It explains the idea with a
+The public page for NoticeNav while it is in development. It explains the idea with a
 sample renewal letter (benefit renewals such as Medicaid and SNAP lead the page), runs a
 short survey, a one-tap "What would you need next?" question and a "Talk to us" form, A/B
 tests three colour palettes, and tests two planned prices with an honest fake door
@@ -126,11 +126,16 @@ IP address, user agent or device id, and a test fails if one is added.
    settings at their defaults. Under **Settings → Build and Deployment**, choose Node.js
    24.x.
 3. Add the database (above) and the environment variables.
-4. Under **Analytics**, enable **Web Analytics**. It is cookie-free, and the page only adds
+4. Under **Settings → Domains**, add `noticenav.com` and `www.noticenav.com`, with `www`
+   redirecting to `noticenav.com`. The old `noticewise.co` and `www.noticewise.co` also
+   redirect to it. Production builds always use `https://noticenav.com` for the canonical
+   link and link previews ([`src/lib/site.ts`](src/lib/site.ts)); if the address ever
+   changes, change it there.
+5. Under **Analytics**, enable **Web Analytics**. It is cookie-free, and the page only adds
    its script when built on Vercel.
-5. Deploy. The daily retention job in [`vercel.json`](vercel.json) is registered on
+6. Deploy. The daily retention job in [`vercel.json`](vercel.json) is registered on
    production deployments; the Hobby plan allows one run a day.
-6. Check the deployment:
+7. Check the deployment:
    - the page loads, and a private window gets a palette;
    - `/?theme=slate_teal` shows that palette;
    - a survey you send appears on `/admin/results` under _Include them_, since it was
@@ -141,19 +146,21 @@ IP address, user agent or device id, and a test fails if one is added.
    - `/admin/results` asks for the password.
    - the link preview: paste the URL into LinkedIn's Post Inspector or a draft post on X.
      It should show the 1200 x 630 picture from `src/app/opengraph-image.tsx`, built
-     once at deploy time, and `og:image` should point at your domain.
+     once at deploy time. `og:image`, `og:url` and the canonical link should all point at
+     `https://noticenav.com`.
 
 ## Links for each channel
 
-Every channel gets its own `utm_source`, so the results page can compare them. Replace
-the domain with yours:
+The site is live at <https://noticenav.com> (`www.noticenav.com` and the old
+`noticewise.co` redirect to it). Every
+channel gets its own `utm_source`, so the results page can compare them:
 
-| Channel               | Link                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------- |
-| LinkedIn              | `https://YOUR-DOMAIN/?utm_source=linkedin&utm_medium=social&utm_campaign=launch`      |
-| Reddit                | `https://YOUR-DOMAIN/?utm_source=reddit&utm_medium=social&utm_campaign=launch`        |
-| Flyers (as a QR code) | `https://YOUR-DOMAIN/?utm_source=flyer&utm_medium=print&utm_campaign=launch`          |
-| Northeastern groups   | `https://YOUR-DOMAIN/?utm_source=neu_groups&utm_medium=community&utm_campaign=launch` |
+| Channel               | Link                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| LinkedIn              | `https://noticenav.com/?utm_source=linkedin&utm_medium=social&utm_campaign=launch`      |
+| Reddit                | `https://noticenav.com/?utm_source=reddit&utm_medium=social&utm_campaign=launch`        |
+| Flyers (as a QR code) | `https://noticenav.com/?utm_source=flyer&utm_medium=print&utm_campaign=launch`          |
+| Northeastern groups   | `https://noticenav.com/?utm_source=neu_groups&utm_medium=community&utm_campaign=launch` |
 
 Tags are lower-cased, and spaces become underscores. A tag with characters outside
 `a-z 0-9 . _ -` is dropped.

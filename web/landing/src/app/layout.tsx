@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
-import { siteUrl } from "@/lib/site";
+import { CANONICAL_URL, siteUrl } from "@/lib/site";
 import { paletteCss } from "@/theme/palettes";
 import "./globals.css";
 
@@ -18,18 +18,22 @@ const atkinson = localFont({
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: "noticewise: don't lose your benefits over a letter (in development)",
+  title: "NoticeNav: don't lose your benefits over a letter (in development)",
   description:
-    "noticewise is an app in development that explains confusing letters in plain words, starting with Medicaid and SNAP renewal notices, and helps you get the form right. Tell us what would help.",
+    "NoticeNav is an app in development that explains confusing letters in plain words, starting with Medicaid and SNAP renewal notices, and helps you get the form right. Tell us what would help.",
+  // Absolute, so previews and links with ?utm_source= or ?theme= all name the one page.
+  alternates: { canonical: CANONICAL_URL },
   openGraph: {
-    title: "noticewise (in development)",
+    url: CANONICAL_URL,
+    siteName: "NoticeNav",
+    title: "NoticeNav (in development)",
     description: "Don't lose your benefits over a letter. Understand any confusing letter.",
     type: "website",
   },
   // The picture itself comes from opengraph-image.tsx and twitter-image.tsx.
   twitter: {
     card: "summary_large_image",
-    title: "noticewise (in development)",
+    title: "NoticeNav (in development)",
     description: "Don't lose your benefits over a letter. Understand any confusing letter.",
   },
 };

@@ -12,7 +12,7 @@ import { DEFAULT_PALETTE, PALETTE_TOKENS, type Token } from "@/theme/palettes";
 export const OG_SAMPLE = "Sample letter";
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_FONT = "Atkinson Hyperlegible Next";
-export const OG_ALT = `noticewise: ${HERO.headline.join(" ")} A sample letter with its deadline and a hidden trap highlighted.`;
+export const OG_ALT = `NoticeNav: ${HERO.headline.join(" ")} A sample letter with its deadline and a hidden trap highlighted.`;
 
 /** The highlights shown in the letter, and the two of them that get a note beside it. */
 export const OG_MARKS: CardId[] = ["act", "deadline", "trap"];
@@ -91,7 +91,7 @@ export function OgCard() {
             />
             <circle cx="22" cy="21" r="4" fill={t.accent} />
           </svg>
-          <div style={{ fontSize: 36, fontWeight: 800 }}>noticewise</div>
+          <div style={{ fontSize: 36, fontWeight: 800 }}>NoticeNav</div>
           <div
             style={{
               marginLeft: 8,
