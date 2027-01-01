@@ -58,7 +58,7 @@ export async function handle(
     }
     return new NextResponse("Authentication required.", {
       status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="noticewise admin", charset="UTF-8"' },
+      headers: { "WWW-Authenticate": 'Basic realm="NoticeNav admin", charset="UTF-8"' },
     });
   }
 
@@ -96,7 +96,7 @@ export async function handle(
   const later = (what: string, work: Promise<void>) =>
     event.waitUntil(
       work.catch((error: unknown) => {
-        console.error(`noticewise ${what} count failed:`, describeError(error));
+        console.error(`NoticeNav ${what} count failed:`, describeError(error));
       }),
     );
   if (assigned) {

@@ -1,11 +1,11 @@
-# Recording consent form: noticewise speech evaluation
+# Recording consent form: NoticeNav speech evaluation
 
 Please read this before you record anything. Ask any question you like, and sign only if
 you agree. You can say no, and saying no changes nothing between us.
 
 ## What this is for
 
-noticewise is a student project: a voice assistant that helps people understand official
+NoticeNav is a student project: a voice assistant that helps people understand official
 letters. We are testing how well speech software understands spoken questions and numbers
 such as dates, amounts and case numbers, in English and Spanish. Your recordings help us
 measure that. They are **not** used to train any model.

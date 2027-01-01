@@ -25,7 +25,7 @@ export const HERO = {
    * broader promise. */
   headline: ["Don't lose your benefits over a letter.", "Understand any confusing letter."],
   subhead:
-    "Medicaid and SNAP renewal notices come with short deadlines and easy-to-miss rules. noticewise reads the letter with you, tells you in plain words what to send and by when, and helps you get the form right. Your letters never go to an outside AI company.",
+    "Medicaid and SNAP renewal notices come with short deadlines and easy-to-miss rules. NoticeNav reads the letter with you, tells you in plain words what to send and by when, and helps you get the form right. Your letters never go to an outside AI company.",
   cta: "Join early access",
   secondary: "See it read a letter",
   /** Next to the main call to action; the privacy section says what each one means. */
@@ -35,7 +35,7 @@ export const HERO = {
     "You can cover your name and still get an answer",
   ],
   status:
-    "noticewise is still being built, so the app isn't available yet. Tell us what would help, and we'll build that first.",
+    "NoticeNav is still being built, so the app isn't available yet. Tell us what would help, and we'll build that first.",
   pollQuestion: "Which of these stressed you this year?",
   pollHint: "Tick any, then Next. About a minute, and your answers are anonymous.",
 };
@@ -43,7 +43,7 @@ export const HERO = {
 export const XRAY = {
   eyebrow: "Letter X-ray",
   title: "See what a renewal letter is really asking",
-  lead: "People can lose Medicaid or SNAP over a renewal letter, even when they still qualify. Renewal notices are the first letters noticewise is being built to read. Turn on the X-ray to see what it would point out.",
+  lead: "People can lose Medicaid or SNAP over a renewal letter, even when they still qualify. Renewal notices are the first letters NoticeNav is being built to read. Turn on the X-ray to see what it would point out.",
   sample:
     "Sample renewal letter for a made-up state health program, like Medicaid. The State of Westmark doesn't exist.",
   demo: "The notes are written by hand to show the idea. They aren't output from the app.",
@@ -55,7 +55,7 @@ export const XRAY = {
   /** The "By when" note's reminder button (its label is built from the letter's dates). */
   reminder: {
     title: "Reminders come with early access",
-    body: "noticewise is still being built, so it can't send reminders yet. Leave your email and we'll write when you can try it.",
+    body: "NoticeNav is still being built, so it can't send reminders yet. Leave your email and we'll write when you can try it.",
   },
 };
 
@@ -136,7 +136,7 @@ export const PRIVACY = {
     },
     {
       title: "You stay in control",
-      body: "noticewise explains and prepares. It never sends anything on your behalf.",
+      body: "NoticeNav explains and prepares. It never sends anything on your behalf.",
     },
   ],
   honest:
@@ -165,7 +165,7 @@ export const PRICING = {
   /** What a click on a price option opens: the truth, then early access. */
   notLive: {
     title: "Payment isn't live yet",
-    body: "noticewise is still being built, so there's nothing to buy and nothing is charged. Thanks for telling us which option you'd pick: we counted the click, with nothing that identifies you. Leave your email and we'll write when early access opens.",
+    body: "NoticeNav is still being built, so there's nothing to buy and nothing is charged. Thanks for telling us which option you'd pick: we counted the click, with nothing that identifies you. Leave your email and we'll write when early access opens.",
   },
   ask: "Tell us what feels fair in the survey",
 };
@@ -253,7 +253,7 @@ export const FAQ = {
   items: [
     {
       q: "Is this legal advice?",
-      a: "No. noticewise explains a letter and flags what to watch for. It isn't a lawyer and doesn't decide anything for you. For high-stakes letters, like an eviction, a court date or losing benefits, it will point you to free legal help.",
+      a: "No. NoticeNav explains a letter and flags what to watch for. It isn't a lawyer and doesn't decide anything for you. For high-stakes letters, like an eviction, a court date or losing benefits, it will point you to free legal help.",
       link: {
         href: "https://www.lawhelp.org/",
         text: "Find free legal aid near you at LawHelp.org",
@@ -261,7 +261,7 @@ export const FAQ = {
     },
     {
       q: "Why not just use ChatGPT?",
-      a: "Because noticewise is being built for exactly this kind of letter. Every answer shows the line of your letter it comes from, so you can check it. The deadline math is shown step by step. Traps, like a clause where silence counts as a yes, are flagged. It reminds you before the deadline and helps with your reply. Your letters never go to an outside AI company. And checking a letter is free.",
+      a: "Because NoticeNav is being built for exactly this kind of letter. Every answer shows the line of your letter it comes from, so you can check it. The deadline math is shown step by step. Traps, like a clause where silence counts as a yes, are flagged. It reminds you before the deadline and helps with your reply. Your letters never go to an outside AI company. And checking a letter is free.",
     },
     {
       q: "Is my data safe?",
@@ -273,7 +273,7 @@ export const FAQ = {
     },
     {
       q: "When can I use it?",
-      a: "Not yet: noticewise is in development. Leave your email in the survey and we'll write once early access opens.",
+      a: "Not yet: NoticeNav is in development. Leave your email in the survey and we'll write once early access opens.",
     },
   ],
 };
@@ -310,5 +310,5 @@ export const FOOTER = {
       "Use the Talk to us form. We can delete an email you gave us. Survey answers are anonymous, so we can't find yours to delete.",
     ],
   ] as const,
-  bottom: "noticewise is in development. It is not legal advice.",
+  bottom: "NoticeNav is in development. It is not legal advice.",
 };

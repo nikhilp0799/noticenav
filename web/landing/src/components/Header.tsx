@@ -11,7 +11,7 @@ export function Header() {
         Skip to content
       </a>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a href="#top" aria-label="noticewise, back to top">
+        <a href="#top" aria-label="NoticeNav, back to top">
           <Logo />
         </a>
         <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">

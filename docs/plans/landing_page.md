@@ -4,7 +4,7 @@
 on review". Results, measured on a local production build, are at the end. It is not
 deployed yet; you deploy it (web/landing/README.md).
 
-The page is a demand test. It explains what noticewise is meant to do, says plainly that it
+The page is a demand test. It explains what NoticeNav is meant to do, says plainly that it
 is in development, and runs a short survey. It also A/B tests three colour palettes. It
 lives in `web/landing/` (Next.js App Router, strict TypeScript, Tailwind) and has its own
 lint, typecheck, tests and CI job. You deploy it to Vercel yourself.
@@ -58,6 +58,14 @@ lint, typecheck, tests and CI job. You deploy it to Vercel yourself.
     added for it.
   - metadataBase comes from Vercel's own variables (production domain, then branch or
     deployment URL), so the image URLs are absolute with no new env var.
+  - **Since 2026-12-30** production uses the fixed address https://noticewise.co (www
+    redirects to it) instead of Vercel's production variable, and every page names it as
+    the canonical link and og:url, so tagged and preview links count as the one page.
+  - **Since 2027-01-01** the product is called NoticeNav and the address is
+    https://noticenav.com. noticewise.co and both www variants redirect to it (set in the
+    Vercel dashboard). The page, link preview, admin page and log messages use the new
+    name; the cookies (nw_palette, nw_offer), tables and API paths keep theirs, so the
+    palette and price tests carry on.
 - **The npm install** went ahead on "build it". It came to 696 MB of `node_modules`, more
   than the 300 to 400 MB estimated below.
 
@@ -726,7 +734,7 @@ early-access email can now come from.
    - The Letter X-ray is now "See what a renewal letter is really asking". Its lead says
      people can lose Medicaid or SNAP over a renewal letter even when they still qualify
      (the project README cites KFF on procedural disenrollment), and that renewal notices
-     are the first letters noticewise is being built to read.
+     are the first letters NoticeNav is being built to read.
    - The sample is called a renewal letter for a made-up state health program, like
      Medicaid. The letter itself is unchanged.
    - The page title, description and link-preview text follow the new headline.

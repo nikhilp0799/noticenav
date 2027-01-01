@@ -56,7 +56,7 @@ async function tally<S extends z.ZodType>(
     await count(db, parsed.data);
   } catch (error) {
     // The error's kind only: never its message, the request, its headers or its body.
-    console.error(`noticewise ${name}: count failed:`, describeError(error));
+    console.error(`NoticeNav ${name}: count failed:`, describeError(error));
     return reply(500, false);
   }
   return reply(200, true);

@@ -423,4 +423,9 @@ test("link previews: a large-image card and a 1200 x 630 PNG for Open Graph and 
   expect(await meta("property", "og:image:alt")).toContain(
     "Don't lose your benefits over a letter.",
   );
+  // A tagged link still names the one public page.
+  expect(await meta("property", "og:url")).toBe("https://noticenav.com");
+  expect(await page.locator('head link[rel="canonical"]').getAttribute("href")).toBe(
+    "https://noticenav.com",
+  );
 });

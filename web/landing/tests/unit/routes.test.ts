@@ -264,7 +264,7 @@ describe("POST /api/click", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(store, "recent").mockRejectedValue(new Error("db down"));
     expect((await counted(one(), new RateLimiter(5, 1000))).status).toBe(500);
-    expect(log).toHaveBeenCalledWith("noticewise click: count failed:", "Error");
+    expect(log).toHaveBeenCalledWith("NoticeNav click: count failed:", "Error");
   });
 });
 
@@ -304,7 +304,7 @@ describe("POST /api/next-step", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(store, "recent").mockRejectedValue(new Error("db down"));
     expect((await answered(one(), new RateLimiter(5, 1000))).status).toBe(500);
-    expect(log).toHaveBeenCalledWith("noticewise next step: count failed:", "Error");
+    expect(log).toHaveBeenCalledWith("NoticeNav next step: count failed:", "Error");
   });
 });
 
@@ -526,7 +526,7 @@ describe("the proxy", () => {
       throw new Error("db down");
     });
     await Promise.all(ev2.pending);
-    expect(log).toHaveBeenCalledWith("noticewise visit count failed:", "Error");
+    expect(log).toHaveBeenCalledWith("NoticeNav visit count failed:", "Error");
     expect(log).toHaveBeenCalledTimes(1); // the price was counted by the default counter
   });
 

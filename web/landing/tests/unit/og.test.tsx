@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { OG_MARKS, OG_NOTES, OG_SAMPLE, OG_SIZE, OgCard, ogMark } from "@/components/OgCard";
 import { HERO } from "@/content/copy";
 import { CARDS, letterText, marksInOrder } from "@/content/sample-letter";
-import { siteUrl } from "@/lib/site";
+import { CANONICAL_URL, siteUrl } from "@/lib/site";
 import { DEFAULT_PALETTE, PALETTE_TOKENS } from "@/theme/palettes";
 
 describe("link preview card", () => {
@@ -68,13 +68,14 @@ describe("preview image route", () => {
 });
 
 describe("site URL for absolute preview links", () => {
-  it("uses the production domain in production", () => {
+  it("uses noticenav.com in production, whatever domain Vercel lists", () => {
     const env = {
       VERCEL_ENV: "production",
-      VERCEL_PROJECT_PRODUCTION_URL: "noticewise.example",
+      VERCEL_PROJECT_PRODUCTION_URL: "noticewise-landing.vercel.app",
       VERCEL_URL: "x-123.vercel.app",
     };
-    expect(siteUrl(env).href).toBe("https://noticewise.example/");
+    expect(siteUrl(env).href).toBe("https://noticenav.com/");
+    expect(CANONICAL_URL).toBe("https://noticenav.com");
   });
 
   it("uses the branch URL, then the deployment URL, on previews", () => {
@@ -100,5 +101,13 @@ describe("root metadata", () => {
     const { metadata } = await import("@/app/layout");
     expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
     expect(metadata.metadataBase).toBeInstanceOf(URL);
+  });
+
+  it("names noticenav.com as the canonical page and the Open Graph URL", async () => {
+    vi.doMock("next/font/local", () => ({ default: () => ({ variable: "v", className: "c" }) }));
+    vi.doMock("@vercel/analytics/next", () => ({ Analytics: () => null }));
+    const { metadata } = await import("@/app/layout");
+    expect(metadata.alternates?.canonical).toBe("https://noticenav.com");
+    expect(metadata.openGraph).toMatchObject({ url: "https://noticenav.com" });
   });
 });

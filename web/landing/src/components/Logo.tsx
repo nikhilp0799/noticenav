@@ -11,7 +11,7 @@ export function Logo() {
         />
         <circle cx="22" cy="21" r="4" className="fill-accent" />
       </svg>
-      noticewise
+      NoticeNav
     </span>
   );
 }

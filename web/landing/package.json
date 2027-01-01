@@ -1,8 +1,8 @@
 {
-  "name": "noticewise-landing",
+  "name": "noticenav-landing",
   "version": "0.1.0",
   "private": true,
-  "description": "noticewise landing page and demand survey (in development).",
+  "description": "NoticeNav landing page and demand survey (in development).",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=24 <27"

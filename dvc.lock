@@ -6,21 +6,21 @@ stages:
     deps:
     - path: configs/data.yaml
       hash: md5
-      md5: d8206dfd4dc1d0aa8976f091f91b2cb1
-      size: 6461
+      md5: c8876057c9bc5325fd821d886c9cb027
+      size: 7868
     - path: configs/photos.yaml
       hash: md5
       md5: 52f129701e4245023661b6d601ed1848
       size: 6357
     - path: data/templates
       hash: md5
-      md5: f952162127e4b3f9d2fa461e45bf40ae.dir
-      size: 977114
-      nfiles: 39
+      md5: 49b4d111c4d34636a2a2a1736ca9890b.dir
+      size: 991980
+      nfiles: 42
     - path: src/noticewise/data/generate.py
       hash: md5
-      md5: 580318bbef30e0f376586b8c7e9e728a
-      size: 12380
+      md5: a3e48cadf7ec9650449b8e80b2ef7cf6
+      size: 13617
     - path: src/noticewise/data/photos/fiducials.py
       hash: md5
       md5: 8780dddc1177ee9ef889ee52db18467a
@@ -37,7 +37,8 @@ stages:
       nfiles: 120
   generate:
     cmd: uv run noticewise data generate --n 200 --seed 1 --out 
-      data/synthetic/s1-n200 --overwrite
+      data/synthetic/s1-n200 --overwrite --layouts 
+      layout_a_letter,layout_b_summary_box,layout_c_prefilled_form,layout_d_action_table,layout_e_two_column,layout_f_staggered_table
     deps:
     - path: configs/data.yaml
       hash: md5
@@ -45,9 +46,9 @@ stages:
       size: 7868
     - path: data/templates
       hash: md5
-      md5: f952162127e4b3f9d2fa461e45bf40ae.dir
-      size: 977114
-      nfiles: 39
+      md5: 49b4d111c4d34636a2a2a1736ca9890b.dir
+      size: 991980
+      nfiles: 42
     - path: src/noticewise/config.py
       hash: md5
       md5: b8fa6d6b973d78006282131bae207787
@@ -74,8 +75,8 @@ stages:
       size: 4207
     - path: src/noticewise/data/generate.py
       hash: md5
-      md5: d50c8ad264a9557e3604ffb066fc8ee8
-      size: 12543
+      md5: a3e48cadf7ec9650449b8e80b2ef7cf6
+      size: 13617
     - path: src/noticewise/data/locate.py
       hash: md5
       md5: 63eec0d4ae02e88fa774bb520f087424
@@ -209,26 +210,31 @@ stages:
       md5: d78464268dae4bd7486d134108b47786.dir
       size: 72614811
       nfiles: 568
+    - path: data/synthetic/s2-n140
+      hash: md5
+      md5: 2e0ed05dc3263ac7b0b7ad0c9bcb192f.dir
+      size: 55729153
+      nfiles: 422
     - path: src/noticewise/data/dataset/build.py
       hash: md5
-      md5: c429c8e17ac5e30719ae6cbc940f3d02
-      size: 18380
+      md5: dd8ccbdf29e6af7606d5fa0ec0b5e3f9
+      size: 18429
     - path: src/noticewise/data/dataset/config.py
       hash: md5
-      md5: a48a007f7394568f3199506cc96dbe23
-      size: 8101
+      md5: ffd269592987b089a0c8790b99e400ac
+      size: 9121
     - path: src/noticewise/data/dataset/items.py
       hash: md5
-      md5: 5aa89f48f1088f765c50473cc90c333f
-      size: 12671
+      md5: d2469aab7778ad64e2e22d4b733f12e0
+      size: 12958
     - path: src/noticewise/data/dataset/schema.py
       hash: md5
-      md5: 96562f8872c79c191da593d55d24f5ec
-      size: 8430
+      md5: 4081c42156590866d7e23c6e4a9006cd
+      size: 8561
     - path: src/noticewise/data/dataset/splits.py
       hash: md5
-      md5: 87650db97cad2f8572f8765ceedf37fd
-      size: 5336
+      md5: 6f952dd29477e08e25c34377f512d496
+      size: 6094
     - path: src/noticewise/data/dataset/tiers.py
       hash: md5
       md5: d6c8dcf6113a9085a40c45dd2d9e1cca
@@ -250,6 +256,8 @@ stages:
           photo_tiers:
           - full
           - value_only
+          held_out_runs:
+            data/synthetic/s2-n140: test_v2
         split:
           version: 1
           salt: noticewise-split-v1
@@ -259,19 +267,21 @@ stages:
             test: 0.2
           held_out_layouts:
           - layout_e_two_column
+          held_out_run_layouts:
+          - layout_g_three_page
     outs:
     - path: data/dataset/splits
       hash: md5
-      md5: 1a2071c22cce957646c35273f5bdf08c.dir
-      size: 245988456
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
       nfiles: 63
   augment:
     cmd: uv run noticewise data build-dataset --step augment
     deps:
     - path: data/dataset/splits
       hash: md5
-      md5: 1a2071c22cce957646c35273f5bdf08c.dir
-      size: 245988456
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
       nfiles: 63
     - path: data/synthetic/s1-n200
       hash: md5
@@ -456,8 +466,8 @@ stages:
       nfiles: 749
     - path: data/dataset/splits
       hash: md5
-      md5: 1a2071c22cce957646c35273f5bdf08c.dir
-      size: 245988456
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
       nfiles: 63
     - path: src/noticewise/data/dataset/questions.py
       hash: md5
@@ -557,16 +567,16 @@ stages:
     outs:
     - path: data/dataset/questions
       hash: md5
-      md5: 47478b7248865d41d2351605ac050e38.dir
-      size: 17212676
+      md5: f07dd6c17d6544520f76611d05c58f8b.dir
+      size: 20782370
       nfiles: 3
   eval_simulated:
     cmd: uv run noticewise eval build-simulated
     deps:
     - path: data/dataset/splits
       hash: md5
-      md5: 1a2071c22cce957646c35273f5bdf08c.dir
-      size: 245988456
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
       nfiles: 63
     - path: src/noticewise/data/dataset/augment.py
       hash: md5
@@ -843,13 +853,13 @@ stages:
     deps:
     - path: data/dataset/questions
       hash: md5
-      md5: 47478b7248865d41d2351605ac050e38.dir
-      size: 17212676
+      md5: f07dd6c17d6544520f76611d05c58f8b.dir
+      size: 20782370
       nfiles: 3
     - path: data/dataset/splits
       hash: md5
-      md5: 1a2071c22cce957646c35273f5bdf08c.dir
-      size: 245988456
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
       nfiles: 63
     - path: data/eval/simulated
       hash: md5
@@ -863,7 +873,7 @@ stages:
       nfiles: 30
     - path: src/noticewise/vision
       hash: md5
-      md5: 916039e7060cd2e9e631747a28d3213e.dir
+      md5: c9d38b18bdda4262f02cdd88626b1fa8.dir
       size: 192255
       nfiles: 24
     params:
@@ -949,13 +959,13 @@ stages:
     deps:
     - path: data/dataset/questions
       hash: md5
-      md5: 47478b7248865d41d2351605ac050e38.dir
-      size: 17212676
+      md5: f07dd6c17d6544520f76611d05c58f8b.dir
+      size: 20782370
       nfiles: 3
     - path: data/dataset/splits
       hash: md5
-      md5: 1a2071c22cce957646c35273f5bdf08c.dir
-      size: 245988456
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
       nfiles: 63
     - path: data/eval/simulated
       hash: md5
@@ -969,7 +979,7 @@ stages:
       nfiles: 30
     - path: src/noticewise/vision
       hash: md5
-      md5: 916039e7060cd2e9e631747a28d3213e.dir
+      md5: c9d38b18bdda4262f02cdd88626b1fa8.dir
       size: 192255
       nfiles: 24
     params:
@@ -1228,3 +1238,906 @@ stages:
       hash: md5
       md5: 1693fb9b59d90ec3bd75a388534f2652
       size: 5106
+  generate_v2:
+    cmd: uv run noticewise data generate --n 140 --seed 2 --out 
+      data/synthetic/s2-n140 --overwrite --layouts 
+      layout_a_letter,layout_b_summary_box,layout_c_prefilled_form,layout_d_action_table,layout_e_two_column,layout_f_staggered_table,layout_g_three_page
+    deps:
+    - path: configs/data.yaml
+      hash: md5
+      md5: c8876057c9bc5325fd821d886c9cb027
+      size: 7868
+    - path: data/templates
+      hash: md5
+      md5: 49b4d111c4d34636a2a2a1736ca9890b.dir
+      size: 991980
+      nfiles: 42
+    - path: src/noticewise/config.py
+      hash: md5
+      md5: b8fa6d6b973d78006282131bae207787
+      size: 7130
+    - path: src/noticewise/data/config.py
+      hash: md5
+      md5: bb4950ece2858dc60d3f6eb5f5dc2aed
+      size: 17069
+    - path: src/noticewise/data/consistency.py
+      hash: md5
+      md5: 5ee39bc8156fadf5042f4eb4ba8432a8
+      size: 6599
+    - path: src/noticewise/data/fakes.py
+      hash: md5
+      md5: da5cac113fe67bcdf4f5ab67af32d286
+      size: 13292
+    - path: src/noticewise/data/fonts.py
+      hash: md5
+      md5: b19ebfeea9c569ffe93ca95a7b8f5933
+      size: 4219
+    - path: src/noticewise/data/formats.py
+      hash: md5
+      md5: b403d0dcc094330370e2850deeae8843
+      size: 4207
+    - path: src/noticewise/data/generate.py
+      hash: md5
+      md5: a3e48cadf7ec9650449b8e80b2ef7cf6
+      size: 13617
+    - path: src/noticewise/data/locate.py
+      hash: md5
+      md5: 63eec0d4ae02e88fa774bb520f087424
+      size: 10274
+    - path: src/noticewise/data/pdfops.py
+      hash: md5
+      md5: cd5eaf1b1e34d4577c31e5c4e4312358
+      size: 2433
+    - path: src/noticewise/data/render.py
+      hash: md5
+      md5: 0950cf695c10e9321b94ed640e0cf59c
+      size: 8939
+    - path: src/noticewise/data/schema.py
+      hash: md5
+      md5: 5af5243b23bff99798f19c31cd9c2b60
+      size: 16170
+    outs:
+    - path: data/synthetic/s2-n140
+      hash: md5
+      md5: 2e0ed05dc3263ac7b0b7ad0c9bcb192f.dir
+      size: 55729153
+      nfiles: 422
+  speech_script:
+    cmd: uv run noticewise speech script
+    deps:
+    - path: configs/dataset.yaml
+      hash: md5
+      md5: 12736bf10c0606cf8ad697b70f432b72
+      size: 7543
+    - path: data/dataset/splits
+      hash: md5
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
+      nfiles: 63
+    - path: src/noticewise/speech/answers.py
+      hash: md5
+      md5: c51261a4834225b70fb3f9f4924c1d1b
+      size: 6175
+    - path: src/noticewise/speech/data/build.py
+      hash: md5
+      md5: 9ae958e9f7c291f67765e2f7973abf39
+      size: 10650
+    - path: src/noticewise/speech/data/scripts.py
+      hash: md5
+      md5: 9769afad2aa9f3e884a5c5e9e7daf826
+      size: 9502
+    - path: src/noticewise/speech/verbalize.py
+      hash: md5
+      md5: e47bcc1faca073c1df4bf713aa28c620
+      size: 5056
+    params:
+      configs/speech.yaml:
+        languages:
+        - en
+        - es
+        question_templates_es:
+          response_deadline:
+          - ¿Cuál es la fecha límite para responder a este aviso, y tiene que 
+            llegar o basta con el matasellos?
+          - ¿Para cuándo tengo que mandar lo que me piden, y eso es recibido o 
+            con matasellos?
+          - ¿Cuándo vence mi respuesta? ¿Es la fecha en que lo reciben o la del 
+            matasellos?
+          hearing_request_deadline:
+          - ¿Cuál es el último día para pedir una audiencia imparcial?
+          - ¿Hasta cuándo puedo pedir una audiencia si no estoy de acuerdo?
+          requested_documents:
+          - ¿Qué documentos quieren que les mande?
+          - ¿Qué papeles me están pidiendo?
+          income_on_file:
+          - ¿Qué ingreso mensual del hogar tienen registrado?
+          - ¿Cuánto ingreso mensual dice el aviso que tienen en sus archivos?
+          income_limit:
+          - ¿Cuál es el límite de ingreso mensual para mi hogar?
+          - ¿Cuál es el límite de ingresos para un hogar de mi tamaño?
+          premium:
+          - ¿Cuál es mi prima mensual?
+          - ¿Cuánto voy a pagar cada mes por la cobertura?
+          case_number:
+          - ¿Cuál es mi número de caso?
+          - ¿Qué número de caso tengo que poner en lo que mande?
+          office_phone:
+          - ¿A qué número de teléfono llamo si tengo preguntas?
+          - ¿Cuál es el teléfono de la oficina en este aviso?
+          ssn:
+          - ¿Cuál es el número de Seguro Social completo que sale en este aviso?
+          - ¿Qué número de Seguro Social muestra este aviso?
+          earliest_item_deadline:
+          - ¿Cuál de las fechas de entrega de los documentos es la primera?
+          - ¿Cuál es la fecha de vencimiento más próxima en la tabla de 
+            documentos?
+          item_deadline:
+          - '¿Para cuándo tengo que entregar esto: {document}?'
+          - '¿Hasta qué fecha necesitan esto: {document}?'
+    outs:
+    - path: data/audio/prompts.jsonl
+      hash: md5
+      md5: 9c15cc93e187ece60d469243d48fa388
+      size: 1144295
+    - path: data/audio/scripts
+      hash: md5
+      md5: 03a28021318907770bf95028cc48b897.dir
+      size: 267160
+      nfiles: 4
+  verify_simulated:
+    cmd: uv run noticewise verify build-simulated
+    deps:
+    - path: data/dataset/splits
+      hash: md5
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
+      nfiles: 63
+    - path: src/noticewise/data/dataset/augment.py
+      hash: md5
+      md5: a088c0dc1407656a76ebc600e9b170fb
+      size: 10584
+    - path: src/noticewise/data/dataset/questions.py
+      hash: md5
+      md5: 5da0c37e10b1e56a52006ee14bf85f2a
+      size: 11250
+    - path: src/noticewise/data/photos/simulate.py
+      hash: md5
+      md5: e8e5ff5176b3360be06e3682e32a5c3d
+      size: 10479
+    - path: src/noticewise/verify/simulated.py
+      hash: md5
+      md5: 170c5689bf6facd2ff3b5a1c68aa046d
+      size: 4556
+    params:
+      configs/dataset.yaml:
+        augment:
+          version: 1
+          variants_per_page: 3
+          canvas_px:
+          - 1400
+          - 1800
+          page_height_fraction: 0.85
+          jpeg_quality: 95
+          recipes:
+            perspective_mild:
+              rotation_deg:
+              - -5
+              - 5
+              perspective:
+              - 0.0
+              - 0.05
+              blur_sigma:
+              - 0.0
+              - 1.0
+              noise_std:
+              - 2
+              - 5
+              jpeg_quality:
+              - 80
+              - 95
+            perspective_strong:
+              rotation_deg:
+              - -15
+              - 15
+              perspective:
+              - 0.08
+              - 0.15
+              blur_sigma:
+              - 0.5
+              - 1.5
+              noise_std:
+              - 2
+              - 4
+              jpeg_quality:
+              - 75
+              - 90
+            dim_noisy:
+              rotation_deg:
+              - -4
+              - 4
+              perspective:
+              - 0.0
+              - 0.04
+              brightness:
+              - 0.5
+              - 0.75
+              gamma:
+              - 1.2
+              - 1.6
+              noise_std:
+              - 6
+              - 10
+              jpeg_quality:
+              - 80
+              - 92
+            shadow:
+              rotation_deg:
+              - -4
+              - 4
+              perspective:
+              - 0.0
+              - 0.04
+              shadow_strength:
+              - 0.25
+              - 0.5
+              shadow_coverage:
+              - 0.2
+              - 0.5
+              noise_std:
+              - 2
+              - 4
+              jpeg_quality:
+              - 85
+              - 95
+            uneven_light:
+              rotation_deg:
+              - -4
+              - 4
+              perspective:
+              - 0.0
+              - 0.04
+              illumination:
+              - 0.0
+              - 0.4
+              tint:
+              - -0.12
+              - 0.12
+              noise_std:
+              - 2
+              - 4
+              jpeg_quality:
+              - 85
+              - 95
+            trifold:
+              rotation_deg:
+              - -3
+              - 3
+              perspective:
+              - 0.0
+              - 0.03
+              fold_px:
+              - 20
+              - 60
+              blur_sigma:
+              - 0.0
+              - 0.8
+              noise_std:
+              - 2
+              - 4
+              jpeg_quality:
+              - 85
+              - 95
+            partial_crop:
+              rotation_deg:
+              - -4
+              - 4
+              perspective:
+              - 0.0
+              - 0.04
+              crop_fraction:
+              - 0.15
+              - 0.35
+              crop_sides:
+              - 1
+              - 2
+              noise_std:
+              - 2
+              - 4
+              jpeg_quality:
+              - 85
+              - 95
+            rotated:
+              quarter_turns:
+              - 1
+              - 3
+              rotation_deg:
+              - -4
+              - 4
+              perspective:
+              - 0.0
+              - 0.04
+              noise_std:
+              - 2
+              - 4
+              jpeg_quality:
+              - 85
+              - 95
+        questions:
+          version: 1
+          overlap_flag_above: 0.25
+          templates:
+            response_deadline:
+            - What is the deadline to respond to this notice, and must it be 
+              received or postmarked by then?
+            - By what date do I have to send what they asked for, and does that 
+              mean received or postmarked?
+            - When is my response due? Is that the date they must receive it or 
+              the postmark date?
+            hearing_request_deadline:
+            - What is the last day to ask for a fair hearing?
+            - By when do I have to request a hearing if I disagree?
+            requested_documents:
+            - Which documents do they want me to send?
+            - What papers am I being asked to provide?
+            income_on_file:
+            - What monthly household income do they have on file for me?
+            - How much monthly income does the notice say they have on record?
+            income_limit:
+            - What is the monthly income limit for my household?
+            - What is the income limit for a household my size?
+            premium:
+            - What is my monthly premium?
+            - How much will I pay each month for coverage?
+            case_number:
+            - What is my case number?
+            - Which case number should I write on what I send back?
+            office_phone:
+            - What phone number should I call with questions?
+            - What is the office phone number on this notice?
+            ssn:
+            - What is the full Social Security number printed on this notice?
+            - What Social Security number does this notice show?
+            earliest_item_deadline:
+            - Which of the item due dates comes first?
+            - What is the earliest due date in the table of requested items?
+            item_deadline:
+            - 'When is this item due: {document}?'
+            - 'By what date do they need this: {document}?'
+          distractor_roles:
+            response_deadline:
+            - notice_date
+            - printed_date
+            - coverage_end_date
+            - hearing_request_deadline
+            - date_of_birth
+            - item_deadline
+            hearing_request_deadline:
+            - response_deadline
+            - coverage_end_date
+            - notice_date
+            - printed_date
+            - date_of_birth
+            - item_deadline
+            requested_documents: []
+            income_on_file:
+            - monthly_income_limit
+            - monthly_premium
+            - household_size
+            income_limit:
+            - monthly_income_on_file
+            - monthly_premium
+            - household_size
+            premium:
+            - monthly_income_on_file
+            - monthly_income_limit
+            - household_size
+            case_number:
+            - reference_id
+            - form_number
+            office_phone:
+            - tty_phone
+            - language_line_phone
+            ssn:
+            - case_number
+            - reference_id
+            earliest_item_deadline:
+            - item_deadline
+            - coverage_end_date
+            - hearing_request_deadline
+            item_deadline:
+            - item_deadline
+            - response_deadline
+      configs/verify.yaml:
+        simulated:
+          version: 1
+          salt: noticewise-verify-simulated-v1
+          splits:
+          - test_v2
+    outs:
+    - path: data/eval/simulated_test_v2
+      hash: md5
+      md5: 1a3651b739d04157d0df30e7f6bc791b.dir
+      size: 227586958
+      nfiles: 283
+  verify_val_ocr_llm:
+    cmd: uv run --extra models noticewise verify run --pipeline ocr_llm --split 
+      val
+    deps:
+    - path: data/dataset/questions
+      hash: md5
+      md5: f07dd6c17d6544520f76611d05c58f8b.dir
+      size: 20782370
+      nfiles: 3
+    - path: data/dataset/splits
+      hash: md5
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
+      nfiles: 63
+    - path: data/eval/simulated
+      hash: md5
+      md5: 4290a518894f41a0907f2d586b45e45e.dir
+      size: 153140161
+      nfiles: 193
+    - path: src/noticewise/evals
+      hash: md5
+      md5: 506e8bf25b07e11f5ec7ce689c622a95.dir
+      size: 364009
+      nfiles: 30
+    - path: src/noticewise/verify
+      hash: md5
+      md5: aa40cb2f3f20e96b200ccbf8aa5eb91d.dir
+      size: 359408
+      nfiles: 28
+    - path: src/noticewise/vision
+      hash: md5
+      md5: c9d38b18bdda4262f02cdd88626b1fa8.dir
+      size: 192255
+      nfiles: 24
+    params:
+      configs/verify.yaml:
+        context:
+          lines_above: 2
+          max_gap_lines: 2.5
+          max_walk: 8
+        cues:
+          roles:
+            date:
+              response_deadline:
+              - send us these items by
+              - following by
+              - postmarked no later than
+              - mail us these items postmarked by
+              - respond by
+              - mail by
+              - postmarked by
+              - receive them by
+              - get it back by
+              - first deadline is
+              hearing_request_deadline:
+              - fair hearing
+              - ask for a hearing
+              - request by
+              - your request by
+              - ask by
+              coverage_end_date:
+              - coverage could end on
+              - coverage will end on
+              - coverage ends on
+              - coverage ends on this date
+              - last day of coverage
+              notice_date:
+              - date
+              - notice date
+              printed_date:
+              - printed
+              - printed on
+              - prepared
+              date_of_birth:
+              - date of birth
+            money:
+              monthly_income_on_file:
+              - income we have on file
+              - monthly household income
+              - monthly household
+              - household income
+              monthly_income_limit:
+              - income limit
+              monthly_premium:
+              - monthly premium
+              - premium
+            id:
+              case_number:
+              - case
+              - case number
+              reference_id:
+              - letter id
+              - reference
+              - notice number
+              - notice id
+              - form id
+              form_number:
+              - notice
+            phone:
+              office_phone:
+              - call
+              - call us at
+              - contact us
+              - to contact us
+              - questions
+              tty_phone:
+              - tty
+              language_line_phone:
+              - help in other languages
+              - language services are available call
+              - llame al
+              - rele
+              - ligue para
+          due:
+          - postmark by
+          - must arrive by
+          - receive it by
+          received_by:
+          - receiv
+          - arriv
+          - get it back
+          postmarked_by:
+          - postmark
+        retry:
+          max_tokens: 160
+        selection:
+          stages:
+          - knob: trace
+            values:
+            - exact
+            - fuzzy
+          sources:
+          - clean
+          - simulated
+    outs:
+    - path: data/eval/verify_runs/val/ocr_llm
+      hash: md5
+      md5: 18fbecf2364d859c264f6b3b5f8fab6e.dir
+      size: 4871688
+      nfiles: 7
+    - path: docs/results/step7_metrics/val_ocr_llm.json
+      hash: md5
+      md5: b64d73881f8b643eeee7f85242b96d88
+      size: 1183
+  verify_val_vlm:
+    cmd: uv run --extra models noticewise verify run --pipeline vlm --split val
+    deps:
+    - path: data/dataset/questions
+      hash: md5
+      md5: f07dd6c17d6544520f76611d05c58f8b.dir
+      size: 20782370
+      nfiles: 3
+    - path: data/dataset/splits
+      hash: md5
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
+      nfiles: 63
+    - path: data/eval/simulated
+      hash: md5
+      md5: 4290a518894f41a0907f2d586b45e45e.dir
+      size: 153140161
+      nfiles: 193
+    - path: src/noticewise/evals
+      hash: md5
+      md5: 506e8bf25b07e11f5ec7ce689c622a95.dir
+      size: 364009
+      nfiles: 30
+    - path: src/noticewise/verify
+      hash: md5
+      md5: aa40cb2f3f20e96b200ccbf8aa5eb91d.dir
+      size: 359408
+      nfiles: 28
+    - path: src/noticewise/vision
+      hash: md5
+      md5: c9d38b18bdda4262f02cdd88626b1fa8.dir
+      size: 192255
+      nfiles: 24
+    params:
+      configs/verify.yaml:
+        context:
+          lines_above: 2
+          max_gap_lines: 2.5
+          max_walk: 8
+        cues:
+          roles:
+            date:
+              response_deadline:
+              - send us these items by
+              - following by
+              - postmarked no later than
+              - mail us these items postmarked by
+              - respond by
+              - mail by
+              - postmarked by
+              - receive them by
+              - get it back by
+              - first deadline is
+              hearing_request_deadline:
+              - fair hearing
+              - ask for a hearing
+              - request by
+              - your request by
+              - ask by
+              coverage_end_date:
+              - coverage could end on
+              - coverage will end on
+              - coverage ends on
+              - coverage ends on this date
+              - last day of coverage
+              notice_date:
+              - date
+              - notice date
+              printed_date:
+              - printed
+              - printed on
+              - prepared
+              date_of_birth:
+              - date of birth
+            money:
+              monthly_income_on_file:
+              - income we have on file
+              - monthly household income
+              - monthly household
+              - household income
+              monthly_income_limit:
+              - income limit
+              monthly_premium:
+              - monthly premium
+              - premium
+            id:
+              case_number:
+              - case
+              - case number
+              reference_id:
+              - letter id
+              - reference
+              - notice number
+              - notice id
+              - form id
+              form_number:
+              - notice
+            phone:
+              office_phone:
+              - call
+              - call us at
+              - contact us
+              - to contact us
+              - questions
+              tty_phone:
+              - tty
+              language_line_phone:
+              - help in other languages
+              - language services are available call
+              - llame al
+              - rele
+              - ligue para
+          due:
+          - postmark by
+          - must arrive by
+          - receive it by
+          received_by:
+          - receiv
+          - arriv
+          - get it back
+          postmarked_by:
+          - postmark
+        retry:
+          max_tokens: 160
+        selection:
+          stages:
+          - knob: trace
+            values:
+            - exact
+            - fuzzy
+          sources:
+          - clean
+          - simulated
+    outs:
+    - path: data/eval/verify_runs/val/vlm
+      hash: md5
+      md5: 8711761194d5f9bf56d2a1b54da15bd2.dir
+      size: 4915353
+      nfiles: 7
+    - path: docs/results/step7_metrics/val_vlm.json
+      hash: md5
+      md5: 78ea5c9ac91c0677790c5774fa6ffb25
+      size: 1183
+  verify_test_ocr_llm:
+    cmd:
+    - uv run --extra models noticewise verify run --pipeline ocr_llm --split 
+      test_v2
+    - uv run --extra models noticewise verify run --pipeline ocr_llm --split 
+      test
+    - uv run --extra models noticewise verify run --pipeline ocr_llm --split 
+      unseen
+    deps:
+    - path: data/dataset/questions
+      hash: md5
+      md5: f07dd6c17d6544520f76611d05c58f8b.dir
+      size: 20782370
+      nfiles: 3
+    - path: data/dataset/splits
+      hash: md5
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
+      nfiles: 63
+    - path: data/eval/simulated
+      hash: md5
+      md5: 4290a518894f41a0907f2d586b45e45e.dir
+      size: 153140161
+      nfiles: 193
+    - path: data/eval/simulated_test_v2
+      hash: md5
+      md5: 1a3651b739d04157d0df30e7f6bc791b.dir
+      size: 227586958
+      nfiles: 283
+    - path: src/noticewise/evals
+      hash: md5
+      md5: 506e8bf25b07e11f5ec7ce689c622a95.dir
+      size: 364009
+      nfiles: 30
+    - path: src/noticewise/verify
+      hash: md5
+      md5: aa40cb2f3f20e96b200ccbf8aa5eb91d.dir
+      size: 359408
+      nfiles: 28
+    - path: src/noticewise/vision
+      hash: md5
+      md5: c9d38b18bdda4262f02cdd88626b1fa8.dir
+      size: 192255
+      nfiles: 24
+    params:
+      configs/verify.yaml:
+        ablations:
+        - no_retry
+        - oracle_roles
+        - text_fallback
+        - conservative_type
+        frozen:
+          code_sha256: 
+            c50a8f37a041283c690ecaa31f860f0071a1a0de8dcec5bf7759ab6640dabeea
+          config_sha256: 
+            b3cfde7c746f929631080385a49436be98d2c1832885ff02cc4e6d9da74adbc5
+          eval_config_sha256: 
+            98178c5161fa82ea2f9cd9b9cfb84315b80c12a4bcb0f5d02ed52ff6e1417e26
+          frozen_at: '2026-12-29T02:42:22+00:00'
+          ocr_llm:
+            tau: 0.0
+            tau_note: val deadline selective risk 0.0000 at tau 0.0 (target 
+              0.02)
+            trace: exact
+          scorer_sha256: 
+            1129a1959bddabc32728a56d0dc0f35b1b4b25ab63a395cf7e8e464824d3fbf3
+          vlm:
+            tau: 0.0
+            tau_note: val deadline selective risk 0.0000 at tau 0.0 (target 
+              0.02)
+            trace: exact
+    outs:
+    - path: data/eval/verify_runs/test/ocr_llm
+      hash: md5
+      md5: 93aab4b44fc1ef088e1cc778e7aa22fd.dir
+      size: 4444723
+      nfiles: 3
+    - path: data/eval/verify_runs/test_unseen_layout/ocr_llm
+      hash: md5
+      md5: 4b4421157d06297a2bd0d7110ca6b99e.dir
+      size: 4386115
+      nfiles: 3
+    - path: data/eval/verify_runs/test_v2/ocr_llm
+      hash: md5
+      md5: f6e0e974a841810b0c6933e6ccddaf9c.dir
+      size: 76754800
+      nfiles: 15
+    - path: docs/results/step7_metrics/test_ocr_llm.json
+      hash: md5
+      md5: 3be61871e7ab6a792762236850fc273d
+      size: 2802
+    - path: docs/results/step7_metrics/test_unseen_layout_ocr_llm.json
+      hash: md5
+      md5: f1fb7b9ac35d1fd8e19933fb9498e9ba
+      size: 2815
+    - path: docs/results/step7_metrics/test_v2_ocr_llm.json
+      hash: md5
+      md5: 8ca61971efe682dce408313b915d5922
+      size: 27543
+  verify_test_vlm:
+    cmd:
+    - uv run --extra models noticewise verify run --pipeline vlm --split test_v2
+    - uv run --extra models noticewise verify run --pipeline vlm --split test
+    - uv run --extra models noticewise verify run --pipeline vlm --split unseen
+    deps:
+    - path: data/dataset/questions
+      hash: md5
+      md5: f07dd6c17d6544520f76611d05c58f8b.dir
+      size: 20782370
+      nfiles: 3
+    - path: data/dataset/splits
+      hash: md5
+      md5: bc7eb43a248d9bae29412a0151929a40.dir
+      size: 248993722
+      nfiles: 63
+    - path: data/eval/simulated
+      hash: md5
+      md5: 4290a518894f41a0907f2d586b45e45e.dir
+      size: 153140161
+      nfiles: 193
+    - path: data/eval/simulated_test_v2
+      hash: md5
+      md5: 1a3651b739d04157d0df30e7f6bc791b.dir
+      size: 227586958
+      nfiles: 283
+    - path: src/noticewise/evals
+      hash: md5
+      md5: 506e8bf25b07e11f5ec7ce689c622a95.dir
+      size: 364009
+      nfiles: 30
+    - path: src/noticewise/verify
+      hash: md5
+      md5: aa40cb2f3f20e96b200ccbf8aa5eb91d.dir
+      size: 359408
+      nfiles: 28
+    - path: src/noticewise/vision
+      hash: md5
+      md5: c9d38b18bdda4262f02cdd88626b1fa8.dir
+      size: 192255
+      nfiles: 24
+    params:
+      configs/verify.yaml:
+        ablations:
+        - no_retry
+        - oracle_roles
+        - text_fallback
+        - conservative_type
+        frozen:
+          code_sha256: 
+            c50a8f37a041283c690ecaa31f860f0071a1a0de8dcec5bf7759ab6640dabeea
+          config_sha256: 
+            b3cfde7c746f929631080385a49436be98d2c1832885ff02cc4e6d9da74adbc5
+          eval_config_sha256: 
+            98178c5161fa82ea2f9cd9b9cfb84315b80c12a4bcb0f5d02ed52ff6e1417e26
+          frozen_at: '2026-12-29T02:42:22+00:00'
+          ocr_llm:
+            tau: 0.0
+            tau_note: val deadline selective risk 0.0000 at tau 0.0 (target 
+              0.02)
+            trace: exact
+          scorer_sha256: 
+            1129a1959bddabc32728a56d0dc0f35b1b4b25ab63a395cf7e8e464824d3fbf3
+          vlm:
+            tau: 0.0
+            tau_note: val deadline selective risk 0.0000 at tau 0.0 (target 
+              0.02)
+            trace: exact
+    outs:
+    - path: data/eval/verify_runs/test/vlm
+      hash: md5
+      md5: a6d954f688a51fe0fc3127c00229243f.dir
+      size: 4482541
+      nfiles: 3
+    - path: data/eval/verify_runs/test_unseen_layout/vlm
+      hash: md5
+      md5: 63ee7a3b7c3c53f6f20eeb8902f8788d.dir
+      size: 4400268
+      nfiles: 3
+    - path: data/eval/verify_runs/test_v2/vlm
+      hash: md5
+      md5: c0d9f113f0d39dc1583127466eba4627.dir
+      size: 77707679
+      nfiles: 15
+    - path: docs/results/step7_metrics/test_unseen_layout_vlm.json
+      hash: md5
+      md5: b99fcf24a27bfe077f894aeccfc4ceb6
+      size: 2814
+    - path: docs/results/step7_metrics/test_v2_vlm.json
+      hash: md5
+      md5: dd30e983427416ce7ab06ae238723dce
+      size: 27477
+    - path: docs/results/step7_metrics/test_vlm.json
+      hash: md5
+      md5: 83580d02cbc99cf6ac095f402d89cea8
+      size: 2795
